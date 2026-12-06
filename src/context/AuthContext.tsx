@@ -6,7 +6,7 @@ import type { User } from '../lib/types';
 interface AuthContextValue {
   user: User | null;
   loading: boolean;
-  login: (email: string, password: string) => Promise<User>;
+  login: (email: string, password: string, recaptchaToken?: string) => Promise<User>;
   register: (name: string, email: string, password: string, recaptchaToken?: string) => Promise<User>;
   logout: () => Promise<void>;
   refresh: () => Promise<void>;
@@ -37,8 +37,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     refresh();
   }, [refresh]);
 
-  const login = useCallback(async (email: string, password: string) => {
-    const res = await api.post<{ user: User }>('/auth/login', { email, password });
+  const login = useCallback(async (email: string, password: string, recaptchaToken?: string) => {
+    const res = await api.post<{ user: User }>('/auth/login', { email, password, recaptchaToken });
     setUser(res.user);
     return res.user;
   }, []);

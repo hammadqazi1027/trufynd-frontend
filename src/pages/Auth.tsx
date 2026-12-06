@@ -92,12 +92,12 @@ function AuthShell({ mode }: { mode: 'login' | 'register' }) {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return setError('Please enter a valid email address.');
     if (password.length < 8) return setError('Password must be at least 8 characters.');
     if (!isLogin && password !== confirm) return setError('Passwords do not match.');
-    if (!isLogin && !captcha) return setError('Please complete the human verification.');
+    if (!captcha) return setError('Please complete the human verification.');
 
     setSubmitting(true);
     try {
       if (isLogin) {
-        await login(email, password);
+        await login(email, password, captcha);
         toast('Welcome back.', 'success');
         navigate(next, { replace: true });
       } else {
@@ -218,7 +218,7 @@ function AuthShell({ mode }: { mode: 'login' | 'register' }) {
             </label>
           )}
 
-          {!isLogin && <Recaptcha onChange={setCaptcha} />}
+          <Recaptcha onChange={setCaptcha} />
 
           {error && (
             <div role="alert" className="rounded-2xl border border-risk/20 bg-risk-soft px-4 py-3 text-[12px] font-bold text-risk-deep">
