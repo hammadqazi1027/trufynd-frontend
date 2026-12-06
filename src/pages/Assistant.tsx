@@ -231,7 +231,7 @@ export function AssistantPage() {
               <span className="grid h-9 w-9 place-items-center rounded-xl bg-forest text-white">
                 <Bot size={17} />
               </span>
-              <span className="text-[14px] font-extrabold">Agent Trufynd</span>
+              <span className="text-[14px] font-extrabold">My Chats</span>
             </Link>
             <button type="button" onClick={() => setSidebarOpen(false)} className="grid h-8 w-8 place-items-center rounded-full hover:bg-paper lg:hidden" aria-label="Close chats">
               <X size={16} />
