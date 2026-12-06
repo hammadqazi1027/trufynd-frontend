@@ -526,9 +526,6 @@ export function AssistantPage() {
                 <Send size={15} />
               </button>
             </form>
-            <p className="mx-auto mt-1.5 max-w-3xl text-center text-[8.5px] font-semibold text-muted/50">
-              Trufynd Assistant is a conversational search tool, not a live agent. Always inspect the listing and seller.
-            </p>
           </div>
         </section>
       </div>
