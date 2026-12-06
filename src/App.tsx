@@ -1,0 +1,48 @@
+import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { AuthProvider } from './context/AuthContext';
+import { ToastProvider } from './context/ToastContext';
+import { Layout } from './components/Layout';
+import { HomePage } from './pages/Home';
+import { SearchPage } from './pages/Search';
+import { ListingPage } from './pages/Listing';
+import { WatchlistPage } from './pages/Watchlist';
+import { AlertsPage } from './pages/Alerts';
+import { VerifyPage } from './pages/VerifySeller';
+import { LoginPage, RegisterPage } from './pages/Auth';
+import { TrustGuidePage } from './pages/TrustGuide';
+import { AssistantPage } from './pages/Assistant';
+import { ReferralPage } from './pages/Referral';
+import { AffiliatePage } from './pages/Affiliate';
+import { WelcomePage } from './pages/Welcome';
+import { ReportsPage } from './pages/Reports';
+import { NotFoundPage } from './pages/NotFound';
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <AuthProvider>
+        <ToastProvider>
+          <Routes>
+            <Route element={<Layout />}>
+              <Route path="/" element={<HomePage />} />
+              <Route path="/search" element={<SearchPage />} />
+              <Route path="/listing/:uid" element={<ListingPage />} />
+              <Route path="/watchlist" element={<WatchlistPage />} />
+              <Route path="/alerts" element={<AlertsPage />} />
+              <Route path="/verify" element={<VerifyPage />} />
+              <Route path="/trust" element={<TrustGuidePage />} />
+              <Route path="/assistant" element={<AssistantPage />} />
+              <Route path="/referral" element={<ReferralPage />} />
+              <Route path="/affiliate" element={<AffiliatePage />} />
+              <Route path="/welcome" element={<WelcomePage />} />
+              <Route path="/reports" element={<ReportsPage />} />
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="/register" element={<RegisterPage />} />
+              <Route path="*" element={<NotFoundPage />} />
+            </Route>
+          </Routes>
+        </ToastProvider>
+      </AuthProvider>
+    </BrowserRouter>
+  );
+}

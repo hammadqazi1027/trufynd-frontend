@@ -1,0 +1,312 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --tf-paper: 244 246 248;
+    --tf-cream: 255 255 255;
+    --tf-surface: 255 255 255;
+    --tf-ink: 11 18 32;
+    --tf-muted: 91 100 114;
+    --tf-line: 227 231 238;
+    --tf-forest: 29 78 216;
+    --tf-forest-deep: 11 27 58;
+    --tf-forest-soft: 59 130 246;
+    --tf-mint: 220 231 255;
+    --tf-mint-soft: 237 243 255;
+    --tf-mint-deep: 191 211 255;
+    --tf-gold: 251 146 60;
+    --tf-gold-soft: 255 240 228;
+    --tf-gold-deep: 194 65 12;
+    --tf-safe: 22 163 74;
+    --tf-safe-soft: 220 252 231;
+    --tf-safe-deep: 22 101 52;
+    --tf-caution: 217 119 6;
+    --tf-caution-soft: 254 243 199;
+    --tf-caution-deep: 146 64 14;
+    --tf-risk: 220 38 38;
+    --tf-risk-soft: 254 226 226;
+    --tf-risk-deep: 153 27 27;
+    color-scheme: light;
+  }
+
+  .dark {
+    --tf-paper: 8 15 30;
+    --tf-cream: 15 23 42;
+    --tf-surface: 17 28 49;
+    --tf-ink: 241 245 249;
+    --tf-muted: 148 163 184;
+    --tf-line: 36 48 68;
+    --tf-forest: 37 99 235;
+    --tf-forest-deep: 8 15 30;
+    --tf-forest-soft: 96 165 250;
+    --tf-mint: 30 58 95;
+    --tf-mint-soft: 23 42 70;
+    --tf-mint-deep: 51 85 130;
+    --tf-gold: 251 146 60;
+    --tf-gold-soft: 59 36 22;
+    --tf-gold-deep: 253 186 116;
+    --tf-safe: 34 197 94;
+    --tf-safe-soft: 20 83 45;
+    --tf-safe-deep: 134 239 172;
+    --tf-caution: 245 158 11;
+    --tf-caution-soft: 69 46 12;
+    --tf-caution-deep: 253 230 138;
+    --tf-risk: 239 68 68;
+    --tf-risk-soft: 69 26 26;
+    --tf-risk-deep: 254 202 202;
+    color-scheme: dark;
+  }
+
+  * {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  .dark body {
+    background-image:
+      radial-gradient(1200px 600px at 85% -10%, rgba(37, 99, 235, 0.16), transparent 60%),
+      radial-gradient(900px 500px at -10% 10%, rgba(251, 146, 60, 0.08), transparent 55%);
+  }
+
+  body {
+    @apply bg-paper font-sans text-ink antialiased;
+    background-image:
+      radial-gradient(1200px 600px at 85% -10%, rgba(220, 231, 255, 0.7), transparent 60%),
+      radial-gradient(900px 500px at -10% 10%, rgba(255, 240, 228, 0.55), transparent 55%);
+    background-attachment: fixed;
+    transition: background-color .25s ease, color .25s ease;
+  }
+
+  ::selection {
+    background: #1d4ed8;
+    color: #ffffff;
+  }
+
+  h1, h2, h3, h4 {
+    @apply font-display;
+    font-optical-sizing: auto;
+    letter-spacing: -0.02em;
+  }
+
+  :focus-visible {
+    outline: 3px solid rgba(29, 78, 216, 0.65);
+    outline-offset: 3px;
+  }
+
+  input, select, textarea, button {
+    font: inherit;
+  }
+
+  img {
+    @apply select-none;
+  }
+}
+
+@layer components {
+  .container-x {
+    @apply mx-auto w-full max-w-shell px-5 sm:px-8;
+  }
+
+  .eyebrow {
+    @apply inline-flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.2em] text-forest;
+  }
+
+  .display {
+    font-family: 'Sora', ui-sans-serif, system-ui, sans-serif;
+    letter-spacing: -0.035em;
+  }
+
+  .display-italic {
+    font-family: 'Sora', ui-sans-serif, system-ui, sans-serif;
+    font-style: normal;
+    letter-spacing: -0.035em;
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-extrabold transition duration-200 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-primary {
+    @apply btn bg-forest text-cream shadow-soft hover:-translate-y-0.5 hover:bg-forest-deep hover:shadow-lift;
+  }
+
+  .btn-gold {
+    @apply btn bg-[#c2410c] text-white shadow-soft hover:-translate-y-0.5 hover:bg-[#9a3412] hover:shadow-lift;
+  }
+
+  .btn-outline {
+    @apply btn border border-line bg-cream text-ink hover:-translate-y-0.5 hover:border-forest/30 hover:bg-surface hover:shadow-soft;
+  }
+
+  .btn-ghost {
+    @apply btn text-ink/70 hover:bg-surface/70 hover:text-ink;
+  }
+
+  .btn-sm {
+    @apply px-3.5 py-2 text-xs;
+  }
+
+  .btn-lg {
+    @apply px-7 py-4 text-base;
+  }
+
+  .card {
+    @apply rounded-[1.75rem] border border-line/80 bg-cream shadow-soft;
+  }
+
+  .card-hover {
+    @apply transition duration-300 hover:-translate-y-1 hover:border-forest/15 hover:shadow-lift;
+  }
+
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-line bg-cream px-3 py-1.5 text-[11px] font-bold text-ink/70;
+  }
+
+  .chip-forest {
+    @apply border-forest/15 bg-mint-soft text-forest;
+  }
+
+  .field {
+    @apply w-full rounded-2xl border border-line bg-surface px-4 py-3 text-sm font-semibold text-ink placeholder:font-medium placeholder:text-muted/60 focus:border-forest/40 focus:outline-none focus:ring-4 focus:ring-forest/10;
+  }
+
+  .label {
+    @apply mb-2 block text-[11px] font-extrabold uppercase tracking-[0.14em] text-muted;
+  }
+
+  .link-underline {
+    @apply relative font-bold text-forest;
+  }
+  .link-underline::after {
+    content: '';
+    @apply absolute -bottom-0.5 left-0 h-[1.5px] w-0 bg-forest transition-all duration-300;
+  }
+  .link-underline:hover::after {
+    @apply w-full;
+  }
+
+  .band-safe {
+    @apply bg-safe-soft text-safe-deep;
+  }
+  .band-caution {
+    @apply bg-caution-soft text-caution-deep;
+  }
+  .band-high {
+    @apply bg-risk-soft text-risk-deep;
+  }
+
+  .surface-dark {
+    background:
+      radial-gradient(700px 380px at 85% 0%, rgba(251, 146, 60, 0.16), transparent 60%),
+      radial-gradient(600px 400px at 0% 100%, rgba(59, 130, 246, 0.3), transparent 60%),
+      #0b1220;
+  }
+
+  .grain {
+    position: relative;
+    isolation: isolate;
+  }
+  .grain::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    opacity: 0.4;
+    pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.05'/%3E%3C/svg%3E");
+  }
+
+  .skeleton {
+    @apply relative overflow-hidden rounded-2xl bg-line/50;
+  }
+  .skeleton::after {
+    content: '';
+    @apply absolute inset-0 -translate-x-full animate-shimmer;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.65), transparent);
+  }
+
+  .scrollbar-none {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+
+  .prose-tf p {
+    @apply mb-4 leading-7 text-ink/75;
+  }
+  .prose-tf strong {
+    @apply font-bold text-ink;
+  }
+}
+
+@layer utilities {
+  .text-pretty {
+    text-wrap: pretty;
+  }
+  .text-balance {
+    text-wrap: balance;
+  }
+  .mask-fade-b {
+    mask-image: linear-gradient(to bottom, black 65%, transparent);
+  }
+  .safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}
+
+/* Leaflet */
+.leaflet-container {
+  font-family: 'Inter', sans-serif;
+  background: #e8edf5;
+  border-radius: 1.5rem;
+}
+.leaflet-control-attribution {
+  font-size: 9px;
+  background: rgba(255, 255, 255, 0.9) !important;
+  color: #5b6472;
+}
+.leaflet-bar a {
+  color: #0b1220 !important;
+}
+.tf-price-marker {
+  background: transparent;
+  border: 0;
+}
+.tf-price-pin {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 999px;
+  padding: 5px 9px;
+  font-size: 11px;
+  font-weight: 800;
+  color: #ffffff;
+  background: #1d4ed8;
+  box-shadow: 0 6px 16px rgba(11, 18, 32, 0.25);
+  white-space: nowrap;
+  border: 2px solid #ffffff;
+}
+.tf-price-pin.is-safe { background: #16a34a; }
+.tf-price-pin.is-caution { background: #d97706; }
+.tf-price-pin.is-high { background: #dc2626; }
+
+/* Score ring */
+.score-ring circle {
+  transition: stroke-dashoffset 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
