@@ -143,15 +143,15 @@ export function VerifyPage() {
   return (
     <div className="container-x py-8 sm:py-12">
       <div className="grid gap-8 lg:grid-cols-[0.95fr_1.05fr] lg:items-stretch">
-        <div className="surface-dark grain relative overflow-hidden rounded-[2rem] p-6 text-cream sm:p-9">
+        <div className="surface-dark grain relative overflow-hidden rounded-[2rem] p-6 text-white sm:p-9">
           <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full border-[20px] border-gold/15" />
-          <span className="inline-flex items-center gap-2 rounded-full border border-cream/15 px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.16em] text-cream/60">
+          <span className="inline-flex items-center gap-2 rounded-full border border-white/15 px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.16em] text-white/60">
             <Mail size={12} className="text-gold" /> Gmail verification
           </span>
           <h1 className="display mt-5 max-w-md text-4xl font-semibold leading-[1.02] sm:text-[48px]">
             One email. A <span className="text-gold">verified</span> badge.
           </h1>
-          <p className="mt-4 max-w-md text-sm leading-7 text-cream/60">
+          <p className="mt-4 max-w-md text-sm leading-7 text-white/60">
             We email a six-digit code to your Gmail address. It proves there is a real person behind the account and
             adds 15 points to the seller part of the trust score.
           </p>
@@ -162,13 +162,13 @@ export function VerifyPage() {
               ['Five attempts only', 'Incorrect attempts are rate-limited and the code expires.'],
               ['The badge follows the email', 'Changing the email address resets the verification.'],
             ].map(([title, copy], index) => (
-              <div key={title} className="flex gap-3 rounded-2xl border border-cream/10 bg-cream/[0.04] p-3.5">
+              <div key={title} className="flex gap-3 rounded-2xl border border-white/10 bg-white/[0.04] p-3.5">
                 <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-gold/15 text-[10px] font-black text-gold">
                   {index + 1}
                 </span>
                 <div>
                   <p className="text-[12px] font-extrabold">{title}</p>
-                  <p className="mt-0.5 text-[10.5px] leading-4 text-cream/45">{copy}</p>
+                  <p className="mt-0.5 text-[10.5px] leading-4 text-white/45">{copy}</p>
                 </div>
               </div>
             ))}
@@ -176,7 +176,7 @@ export function VerifyPage() {
 
           <div className="mt-7 flex items-center gap-3 rounded-2xl border border-gold/20 bg-gold/[0.08] p-4">
             <Sparkles size={20} className="shrink-0 text-gold" />
-            <p className="text-[10.5px] leading-5 text-cream/60">
+            <p className="text-[10.5px] leading-5 text-white/60">
               Gmail SMTP is configurable with `TRUEFYND_MAIL_USERNAME` and a Google App Password. Without those
               credentials the FYP demo shows the code on screen.
             </p>

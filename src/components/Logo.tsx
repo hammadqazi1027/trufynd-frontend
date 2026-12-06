@@ -7,7 +7,7 @@ export function Logo({ light = false, compact = false }: { light?: boolean; comp
       <span
         className={cn(
           'relative grid h-9 w-9 place-items-center rounded-[13px] transition group-hover:-rotate-3',
-          light ? 'bg-cream/10 ring-1 ring-cream/25' : 'bg-forest shadow-soft',
+          light ? 'bg-white/10 ring-1 ring-white/25' : 'bg-forest shadow-soft',
         )}
       >
         <svg viewBox="0 0 24 24" className="h-[22px] w-[22px]" fill="none" aria-hidden="true">
@@ -19,7 +19,7 @@ export function Logo({ light = false, compact = false }: { light?: boolean; comp
           />
           <path
             d="m8.4 12 2.5 2.5 4.9-5"
-            stroke="#FB923C"
+            stroke="#F3EEE3"
             strokeWidth="2"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -30,7 +30,7 @@ export function Logo({ light = false, compact = false }: { light?: boolean; comp
         <span
           className={cn(
             'text-[21px] font-display font-bold tracking-[-0.045em]',
-            light ? 'text-cream' : 'text-ink',
+            light ? 'text-white' : 'text-ink',
           )}
         >
           trufynd<span className="text-gold">.</span>

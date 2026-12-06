@@ -88,7 +88,7 @@ function Gallery({ images, title }: { images: string[]; title: string }) {
           <button type="button" onClick={() => show(0)} className="group block w-full">
             <img src={img(shown[0], 0)} alt={title} className="aspect-[16/9] max-h-[560px] w-full object-cover transition duration-700 group-hover:scale-[1.02]" />
           </button>
-          <span className="absolute bottom-3 left-3 rounded-full bg-forest-deep/70 px-3 py-1.5 text-[10px] font-extrabold text-cream backdrop-blur">
+          <span className="absolute bottom-3 left-3 rounded-full bg-forest-deep/70 px-3 py-1.5 text-[10px] font-extrabold text-white backdrop-blur">
             {images.length} photo{images.length === 1 ? '' : 's'}
           </span>
         </div>
@@ -102,7 +102,7 @@ function Gallery({ images, title }: { images: string[]; title: string }) {
                 alt={title}
                 className="h-full min-h-[420px] w-full object-cover transition duration-700 group-hover:scale-[1.03]"
               />
-              <span className="absolute bottom-3 left-3 rounded-full bg-forest-deep/70 px-3 py-1.5 text-[10px] font-extrabold text-cream backdrop-blur">
+              <span className="absolute bottom-3 left-3 rounded-full bg-forest-deep/70 px-3 py-1.5 text-[10px] font-extrabold text-white backdrop-blur">
                 {images.length} photos · representative
               </span>
             </button>
@@ -120,7 +120,7 @@ function Gallery({ images, title }: { images: string[]; title: string }) {
                   className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.04]"
                 />
                 {i === 3 && images.length > 5 && (
-                  <span className="absolute inset-0 grid place-items-center bg-forest-deep/55 text-sm font-extrabold text-cream">
+                  <span className="absolute inset-0 grid place-items-center bg-forest-deep/55 text-sm font-extrabold text-white">
                     +{images.length - 5} more photos
                   </span>
                 )}
@@ -132,7 +132,7 @@ function Gallery({ images, title }: { images: string[]; title: string }) {
             <button type="button" onClick={() => show(0)} className="block w-full">
               <img src={img(shown[0], 0)} alt={title} className="aspect-[4/3] w-full object-cover" />
             </button>
-            <span className="absolute bottom-3 left-3 rounded-full bg-forest-deep/70 px-3 py-1.5 text-[10px] font-extrabold text-cream backdrop-blur">
+            <span className="absolute bottom-3 left-3 rounded-full bg-forest-deep/70 px-3 py-1.5 text-[10px] font-extrabold text-white backdrop-blur">
               1 / {images.length}
             </span>
           </div>
@@ -141,20 +141,20 @@ function Gallery({ images, title }: { images: string[]; title: string }) {
 
       {open && (
         <div className="fixed inset-0 z-[95] flex flex-col bg-forest-deep/95 p-4 backdrop-blur">
-          <div className="flex items-center justify-between text-cream">
+          <div className="flex items-center justify-between text-white">
             <span className="text-xs font-bold">
               {index + 1} / {images.length}
             </span>
-            <button type="button" onClick={() => setOpen(false)} className="grid h-10 w-10 place-items-center rounded-full bg-cream/10 hover:bg-cream/20" aria-label="Close gallery">
+            <button type="button" onClick={() => setOpen(false)} className="grid h-10 w-10 place-items-center rounded-full bg-white/10 hover:bg-white/20" aria-label="Close gallery">
               <X size={18} />
             </button>
           </div>
           <div className="relative flex flex-1 items-center justify-center">
-            <button type="button" onClick={() => setIndex((i) => (i - 1 + images.length) % images.length)} className="absolute left-0 z-10 grid h-11 w-11 place-items-center rounded-full bg-cream/10 text-cream hover:bg-cream/20" aria-label="Previous photo">
+            <button type="button" onClick={() => setIndex((i) => (i - 1 + images.length) % images.length)} className="absolute left-0 z-10 grid h-11 w-11 place-items-center rounded-full bg-white/10 text-white hover:bg-white/20" aria-label="Previous photo">
               <ChevronLeft size={20} />
             </button>
             <img src={img(images[index], index)} alt={`${title} ${index + 1}`} className="max-h-[82vh] max-w-full rounded-2xl object-contain" />
-            <button type="button" onClick={() => setIndex((i) => (i + 1) % images.length)} className="absolute right-0 z-10 grid h-11 w-11 place-items-center rounded-full bg-cream/10 text-cream hover:bg-cream/20" aria-label="Next photo">
+            <button type="button" onClick={() => setIndex((i) => (i + 1) % images.length)} className="absolute right-0 z-10 grid h-11 w-11 place-items-center rounded-full bg-white/10 text-white hover:bg-white/20" aria-label="Next photo">
               <ChevronRight size={20} />
             </button>
           </div>
@@ -354,21 +354,21 @@ export function ListingPage() {
           </div>
 
           {/* TRUST REPORT */}
-          <div className="surface-dark grain relative mt-6 overflow-hidden rounded-[1.8rem] p-5 text-cream shadow-lift sm:p-6">
+          <div className="surface-dark grain relative mt-6 overflow-hidden rounded-[1.8rem] p-5 text-white shadow-lift sm:p-6">
             <div className="pointer-events-none absolute -right-20 -top-20 h-56 w-56 rounded-full bg-gold/10 blur-3xl" />
             <div className="relative flex flex-wrap items-center justify-between gap-4">
               <div className="flex items-center gap-4">
                 <ScoreRing score={listingData.score} band={listingData.band} size={86} dark />
                 <div>
-                  <p className="text-[9px] font-extrabold uppercase tracking-[0.18em] text-cream/40">Trufynd trust report</p>
+                  <p className="text-[9px] font-extrabold uppercase tracking-[0.18em] text-white/40">Trufynd trust report</p>
                   <p className="display mt-1 text-xl font-semibold">{listingData.bandLabel}</p>
-                  <p className="mt-1 text-[10.5px] font-semibold text-cream/50">
+                  <p className="mt-1 text-[10.5px] font-semibold text-white/50">
                     {Math.round(totalPoints)} of 100 points · automatic check
                   </p>
                 </div>
               </div>
-              <div className="rounded-2xl border border-cream/10 bg-cream/[0.05] px-3 py-2 text-right">
-                <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-cream/40">Open reports</p>
+              <div className="rounded-2xl border border-white/10 bg-white/[0.05] px-3 py-2 text-right">
+                <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-white/40">Open reports</p>
                 <p className="display mt-0.5 text-2xl font-semibold">{listingData.openReports || 0}</p>
               </div>
             </div>
@@ -379,8 +379,8 @@ export function ListingPage() {
               ))}
             </div>
 
-            <div className="relative mt-4 flex flex-col gap-2 rounded-2xl border border-cream/10 bg-cream/[0.04] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-              <p className="max-w-md text-[10px] leading-5 text-cream/45">
+            <div className="relative mt-4 flex flex-col gap-2 rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+              <p className="max-w-md text-[10px] leading-5 text-white/45">
                 This is an automatic check, not an accusation or a guarantee. The seller can raise the score by
                 verifying their phone number.
               </p>
@@ -497,7 +497,7 @@ export function ListingPage() {
         <aside className="space-y-4 lg:sticky lg:top-[88px] lg:self-start">
           <div className="card p-5">
             <div className="flex items-start gap-3">
-              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-forest text-[14px] font-black text-cream ring-2 ring-gold/40">
+              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-forest text-[14px] font-black text-white ring-2 ring-gold/40">
                 {initials(seller.name)}
               </span>
               <div className="min-w-0 flex-1">

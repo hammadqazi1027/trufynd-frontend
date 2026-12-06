@@ -60,7 +60,7 @@ export function ScoreRing({
         <span
           className={cn(
             'font-display font-semibold leading-none tracking-[-0.04em]',
-            dark ? 'text-cream' : 'text-ink',
+            dark ? 'text-white' : 'text-ink',
           )}
           style={{ fontSize: size * 0.34 }}
         >
@@ -68,7 +68,7 @@ export function ScoreRing({
         </span>
         {showMax && (
           <span
-            className={cn('mt-0.5 text-[9px] font-bold uppercase tracking-[0.16em]', dark ? 'text-cream/50' : 'text-muted/70')}
+            className={cn('mt-0.5 text-[9px] font-bold uppercase tracking-[0.16em]', dark ? 'text-white/50' : 'text-muted/70')}
           >
             / 100
           </span>

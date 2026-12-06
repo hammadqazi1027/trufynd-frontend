@@ -14,10 +14,10 @@ function AuthVisual() {
       <div className="absolute inset-0 bg-gradient-to-t from-forest-deep via-forest-deep/50 to-forest-deep/10" />
       <div className="relative flex h-full flex-col justify-between p-8">
         <div className="flex items-center gap-2">
-          <span className="grid h-9 w-9 place-items-center rounded-xl border border-cream/20 bg-cream/10">
+          <span className="grid h-9 w-9 place-items-center rounded-xl border border-white/20 bg-white/10">
             <ShieldCheck size={18} className="text-gold" />
           </span>
-          <p className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-cream/60">The trust layer</p>
+          <p className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-white/60">The trust layer</p>
         </div>
 
         <div>
@@ -29,10 +29,10 @@ function AuthVisual() {
               70k
             </span>
           </div>
-          <p className="display max-w-sm text-[32px] font-semibold leading-[1.05] text-cream">
+          <p className="display max-w-sm text-[32px] font-semibold leading-[1.05] text-white">
             “I compared three ads, read one trust report, and skipped the one that looked too good.”
           </p>
-          <p className="mt-4 text-[11px] font-bold text-cream/50">A Trufynd buyer in Islamabad</p>
+          <p className="mt-4 text-[11px] font-bold text-white/50">A Trufynd buyer in Islamabad</p>
 
           <div className="mt-6 space-y-2">
             {[
@@ -40,7 +40,7 @@ function AuthVisual() {
               'Save listings and track price changes',
               'Report an ad in two taps',
             ].map((item) => (
-              <p key={item} className="flex items-center gap-2 text-[11.5px] font-semibold text-cream/65">
+              <p key={item} className="flex items-center gap-2 text-[11.5px] font-semibold text-white/65">
                 <span className="grid h-4 w-4 place-items-center rounded-full bg-gold/20 text-gold">
                   <Check size={9} strokeWidth={3} />
                 </span>
@@ -50,10 +50,10 @@ function AuthVisual() {
           </div>
         </div>
 
-        <div className="flex items-center justify-between rounded-2xl border border-cream/10 bg-cream/[0.06] px-4 py-3 backdrop-blur">
+        <div className="flex items-center justify-between rounded-2xl border border-white/10 bg-white/[0.06] px-4 py-3 backdrop-blur">
           <div>
-            <p className="text-[9px] font-extrabold uppercase tracking-[0.14em] text-cream/40">Average trust score</p>
-            <p className="display mt-1 text-2xl font-semibold text-cream">72 <span className="text-sm text-cream/40">/ 100</span></p>
+            <p className="text-[9px] font-extrabold uppercase tracking-[0.14em] text-white/40">Average trust score</p>
+            <p className="display mt-1 text-2xl font-semibold text-white">72 <span className="text-sm text-white/40">/ 100</span></p>
           </div>
           <div className="flex items-center gap-1 text-gold">
             {[0, 1, 2, 3, 4].map((i) => <Star key={i} size={11} fill="currentColor" />)}

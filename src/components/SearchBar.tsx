@@ -176,7 +176,7 @@ export function SearchBar({ variant = 'hero' }: { variant?: 'hero' | 'compact' }
           }}
           className={cn(
             'rounded-full px-3.5 py-1.5 text-[12px] font-extrabold transition',
-            purpose === 'for-sale' ? 'bg-forest text-cream shadow-soft' : 'text-ink/55 hover:bg-surface',
+            purpose === 'for-sale' ? 'bg-forest text-white shadow-soft' : 'text-ink/55 hover:bg-surface',
           )}
         >
           Buy
@@ -189,7 +189,7 @@ export function SearchBar({ variant = 'hero' }: { variant?: 'hero' | 'compact' }
           }}
           className={cn(
             'rounded-full px-3.5 py-1.5 text-[12px] font-extrabold transition',
-            purpose === 'for-rent' ? 'bg-forest text-cream shadow-soft' : 'text-ink/55 hover:bg-surface',
+            purpose === 'for-rent' ? 'bg-forest text-white shadow-soft' : 'text-ink/55 hover:bg-surface',
           )}
         >
           Rent
@@ -202,7 +202,7 @@ export function SearchBar({ variant = 'hero' }: { variant?: 'hero' | 'compact' }
           }}
           className={cn(
             'rounded-full px-3.5 py-1.5 text-[12px] font-extrabold transition',
-            group === 'cars' ? 'bg-forest text-cream shadow-soft' : 'text-ink/55 hover:bg-surface',
+            group === 'cars' ? 'bg-forest text-white shadow-soft' : 'text-ink/55 hover:bg-surface',
           )}
         >
           Cars
@@ -218,8 +218,8 @@ export function SearchBar({ variant = 'hero' }: { variant?: 'hero' | 'compact' }
           <input
             value={q}
             onChange={(event) => setQ(event.target.value)}
-            placeholder="Try “3 bed house in F-8 under 5 crore”"
-            className="w-full bg-transparent text-[13px] font-semibold text-ink outline-none placeholder:font-medium placeholder:text-muted/55 sm:text-sm"
+            placeholder="Try “3 bed house in F-8”"
+            className="min-w-0 flex-1 bg-transparent text-[13px] font-semibold text-ink outline-none placeholder:font-medium placeholder:text-muted/55 sm:text-sm"
             aria-label="Search property or cars"
           />
           {q && (
@@ -251,7 +251,7 @@ export function SearchBar({ variant = 'hero' }: { variant?: 'hero' | 'compact' }
 
         <span className="hidden h-7 w-px bg-line md:block" />
 
-        <label className="relative flex items-center gap-1.5 px-3 py-2 md:w-[160px]">
+        <label className="relative flex items-center gap-1.5 px-3 py-2 md:w-[135px]">
           <MapPin size={15} className="shrink-0 text-forest/50" />
           <select
             value={city}
@@ -271,7 +271,7 @@ export function SearchBar({ variant = 'hero' }: { variant?: 'hero' | 'compact' }
 
         <span className="hidden h-7 w-px bg-line md:block" />
 
-        <label className="relative flex items-center px-3 py-2 md:w-[145px]">
+        <label className="relative flex items-center px-3 py-2 md:w-[125px]">
           <select
             value={group}
             onChange={(event) => setGroup(event.target.value)}
@@ -289,7 +289,7 @@ export function SearchBar({ variant = 'hero' }: { variant?: 'hero' | 'compact' }
 
         <span className="hidden h-7 w-px bg-line md:block" />
 
-        <label className="relative flex items-center px-3 py-2 md:w-[150px]">
+        <label className="relative flex items-center px-3 py-2 md:w-[130px]">
           <select
             value={maxPrice}
             onChange={(event) => setMaxPrice(event.target.value)}

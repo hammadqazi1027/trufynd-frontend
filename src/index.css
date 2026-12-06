@@ -4,21 +4,21 @@
 
 @layer base {
   :root {
-    --tf-paper: 244 246 248;
-    --tf-cream: 255 255 255;
+    --tf-paper: 243 238 227;
+    --tf-cream: 250 247 240;
     --tf-surface: 255 255 255;
-    --tf-ink: 11 18 32;
-    --tf-muted: 91 100 114;
-    --tf-line: 227 231 238;
-    --tf-forest: 29 78 216;
-    --tf-forest-deep: 11 27 58;
-    --tf-forest-soft: 59 130 246;
-    --tf-mint: 220 231 255;
-    --tf-mint-soft: 237 243 255;
-    --tf-mint-deep: 191 211 255;
-    --tf-gold: 251 146 60;
-    --tf-gold-soft: 255 240 228;
-    --tf-gold-deep: 194 65 12;
+    --tf-ink: 17 17 17;
+    --tf-muted: 107 101 91;
+    --tf-line: 222 213 198;
+    --tf-forest: 17 17 17;
+    --tf-forest-deep: 0 0 0;
+    --tf-forest-soft: 51 51 51;
+    --tf-mint: 232 224 210;
+    --tf-mint-soft: 240 234 224;
+    --tf-mint-deep: 214 203 184;
+    --tf-gold: 217 84 30;
+    --tf-gold-soft: 247 222 211;
+    --tf-gold-deep: 168 58 15;
     --tf-safe: 22 163 74;
     --tf-safe-soft: 220 252 231;
     --tf-safe-deep: 22 101 52;
@@ -32,21 +32,21 @@
   }
 
   .dark {
-    --tf-paper: 8 15 30;
-    --tf-cream: 15 23 42;
-    --tf-surface: 17 28 49;
-    --tf-ink: 241 245 249;
-    --tf-muted: 148 163 184;
-    --tf-line: 36 48 68;
-    --tf-forest: 37 99 235;
-    --tf-forest-deep: 8 15 30;
-    --tf-forest-soft: 96 165 250;
-    --tf-mint: 30 58 95;
-    --tf-mint-soft: 23 42 70;
-    --tf-mint-deep: 51 85 130;
-    --tf-gold: 251 146 60;
+    --tf-paper: 12 12 12;
+    --tf-cream: 23 23 23;
+    --tf-surface: 28 28 28;
+    --tf-ink: 245 241 232;
+    --tf-muted: 168 162 154;
+    --tf-line: 44 42 39;
+    --tf-forest: 217 84 30;
+    --tf-forest-deep: 12 12 12;
+    --tf-forest-soft: 240 138 90;
+    --tf-mint: 42 33 28;
+    --tf-mint-soft: 32 26 22;
+    --tf-mint-deep: 61 48 40;
+    --tf-gold: 240 138 90;
     --tf-gold-soft: 59 36 22;
-    --tf-gold-deep: 253 186 116;
+    --tf-gold-deep: 255 176 138;
     --tf-safe: 34 197 94;
     --tf-safe-soft: 20 83 45;
     --tf-safe-deep: 134 239 172;
@@ -69,21 +69,21 @@
 
   .dark body {
     background-image:
-      radial-gradient(1200px 600px at 85% -10%, rgba(37, 99, 235, 0.16), transparent 60%),
-      radial-gradient(900px 500px at -10% 10%, rgba(251, 146, 60, 0.08), transparent 55%);
+      radial-gradient(1200px 600px at 85% -10%, rgba(217, 84, 30, 0.13), transparent 60%),
+      radial-gradient(900px 500px at -10% 10%, rgba(120, 80, 50, 0.1), transparent 55%);
   }
 
   body {
     @apply bg-paper font-sans text-ink antialiased;
     background-image:
-      radial-gradient(1200px 600px at 85% -10%, rgba(220, 231, 255, 0.7), transparent 60%),
-      radial-gradient(900px 500px at -10% 10%, rgba(255, 240, 228, 0.55), transparent 55%);
+      radial-gradient(1200px 600px at 85% -10%, rgba(247, 222, 211, 0.42), transparent 60%),
+      radial-gradient(900px 500px at -10% 10%, rgba(232, 224, 210, 0.55), transparent 55%);
     background-attachment: fixed;
     transition: background-color .25s ease, color .25s ease;
   }
 
   ::selection {
-    background: #1d4ed8;
+    background: #d9541e;
     color: #ffffff;
   }
 
@@ -94,7 +94,7 @@
   }
 
   :focus-visible {
-    outline: 3px solid rgba(29, 78, 216, 0.65);
+    outline: 3px solid rgba(217, 84, 30, 0.7);
     outline-offset: 3px;
   }
 
@@ -109,7 +109,7 @@
 
 @layer components {
   .container-x {
-    @apply mx-auto w-full max-w-shell px-5 sm:px-8;
+    @apply mx-auto w-full max-w-shell px-4 sm:px-6 lg:px-8;
   }
 
   .eyebrow {
@@ -132,11 +132,11 @@
   }
 
   .btn-primary {
-    @apply btn bg-forest text-cream shadow-soft hover:-translate-y-0.5 hover:bg-forest-deep hover:shadow-lift;
+    @apply btn bg-forest text-white shadow-soft hover:-translate-y-0.5 hover:bg-forest-deep hover:shadow-lift;
   }
 
   .btn-gold {
-    @apply btn bg-[#c2410c] text-white shadow-soft hover:-translate-y-0.5 hover:bg-[#9a3412] hover:shadow-lift;
+    @apply btn bg-gold text-white shadow-soft hover:-translate-y-0.5 hover:bg-gold-deep hover:shadow-lift;
   }
 
   .btn-outline {
@@ -202,9 +202,9 @@
 
   .surface-dark {
     background:
-      radial-gradient(700px 380px at 85% 0%, rgba(251, 146, 60, 0.16), transparent 60%),
-      radial-gradient(600px 400px at 0% 100%, rgba(59, 130, 246, 0.3), transparent 60%),
-      #0b1220;
+      radial-gradient(700px 380px at 85% 0%, rgba(217, 84, 30, 0.22), transparent 60%),
+      radial-gradient(600px 400px at 0% 100%, rgba(80, 62, 48, 0.38), transparent 60%),
+      #111111;
   }
 
   .grain {
@@ -264,7 +264,7 @@
 /* Leaflet */
 .leaflet-container {
   font-family: 'Inter', sans-serif;
-  background: #e8edf5;
+  background: #e9e3d8;
   border-radius: 1.5rem;
 }
 .leaflet-control-attribution {
@@ -288,8 +288,8 @@
   font-size: 11px;
   font-weight: 800;
   color: #ffffff;
-  background: #1d4ed8;
-  box-shadow: 0 6px 16px rgba(11, 18, 32, 0.25);
+  background: #111111;
+  box-shadow: 0 6px 16px rgba(17, 17, 17, 0.25);
   white-space: nowrap;
   border: 2px solid #ffffff;
 }

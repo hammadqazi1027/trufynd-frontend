@@ -59,7 +59,7 @@ export function FilterPanel({
           <SlidersHorizontal size={16} className="text-forest" />
           <p className="text-sm font-extrabold">Filters</p>
           {activeCount > 0 && (
-            <span className="rounded-full bg-forest px-2 py-0.5 text-[10px] font-black text-cream">{activeCount}</span>
+            <span className="rounded-full bg-forest px-2 py-0.5 text-[10px] font-black text-white">{activeCount}</span>
           )}
         </div>
         <div className="flex items-center gap-1">
@@ -92,7 +92,7 @@ export function FilterPanel({
                 onClick={() => onChange({ purpose: option.value, page: 1 })}
                 className={cn(
                   'rounded-full py-2 text-[12px] font-extrabold transition',
-                  (filters.purpose || 'for-sale') === option.value ? 'bg-forest text-cream shadow-soft' : 'text-ink/60 hover:text-ink',
+                  (filters.purpose || 'for-sale') === option.value ? 'bg-forest text-white shadow-soft' : 'text-ink/60 hover:text-ink',
                 )}
               >
                 {option.label}
@@ -207,7 +207,7 @@ export function FilterPanel({
                 className={cn(
                   'h-9 min-w-9 rounded-full border px-3 text-[11px] font-extrabold transition',
                   filters.beds === value
-                    ? 'border-forest bg-forest text-cream'
+                    ? 'border-forest bg-forest text-white'
                     : 'border-line bg-surface text-ink/65 hover:border-forest/25',
                 )}
               >

@@ -59,13 +59,13 @@ export function ListingCard({ listing, priority = false }: { listing: Listing; p
         <div className="absolute bottom-3 left-3 flex items-center gap-1.5">
           <SourceBadge source={listing.source} size="xs" />
           {listing.imageCount === 0 && (
-            <span className="rounded-full bg-forest-deep/80 px-2 py-1 text-[9px] font-bold text-cream backdrop-blur">
+            <span className="rounded-full bg-forest-deep/80 px-2 py-1 text-[9px] font-bold text-white backdrop-blur">
               No photos on source
             </span>
           )}
         </div>
 
-        <span className="absolute bottom-3 right-3 rounded-full bg-forest-deep/70 px-2 py-1 text-[9px] font-bold text-cream backdrop-blur">
+        <span className="absolute bottom-3 right-3 rounded-full bg-forest-deep/70 px-2 py-1 text-[9px] font-bold text-white backdrop-blur">
           {listing.imageCount || 1} photos
         </span>
       </div>

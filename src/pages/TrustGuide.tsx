@@ -118,8 +118,8 @@ export function TrustGuidePage() {
                 );
               })}
             </div>
-            <div className="relative mt-4 flex items-center justify-between rounded-2xl bg-forest px-4 py-3 text-cream">
-              <span className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-cream/60">Total</span>
+            <div className="relative mt-4 flex items-center justify-between rounded-2xl bg-forest px-4 py-3 text-white">
+              <span className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-white/60">Total</span>
               <span className="display text-2xl font-semibold">86 / 100</span>
               <BandBadge band="safe" dark size="xs" />
             </div>
@@ -178,7 +178,7 @@ export function TrustGuidePage() {
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
                     <h3 className="text-lg font-extrabold tracking-[-0.01em]">{check.title}</h3>
-                    <span className="rounded-full bg-forest px-2 py-0.5 text-[9px] font-black text-cream">{check.weight} points</span>
+                    <span className="rounded-full bg-forest px-2 py-0.5 text-[9px] font-black text-white">{check.weight} points</span>
                   </div>
                   <p className="mt-2 max-w-lg text-[12.5px] leading-6 text-muted">{check.copy}</p>
                 </div>
@@ -200,17 +200,17 @@ export function TrustGuidePage() {
       </section>
 
       <section className="container-x pt-14 sm:pt-20">
-        <div className="surface-dark grain relative overflow-hidden rounded-[2rem] px-6 py-10 text-cream sm:px-10">
+        <div className="surface-dark grain relative overflow-hidden rounded-[2rem] px-6 py-10 text-white sm:px-10">
           <div className="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full bg-gold/10 blur-3xl" />
           <div className="relative grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
             <div>
-              <span className="inline-flex items-center gap-2 rounded-full border border-cream/15 px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.16em] text-cream/60">
+              <span className="inline-flex items-center gap-2 rounded-full border border-white/15 px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.16em] text-white/60">
                 <Info size={12} className="text-gold" /> Fairness rules
               </span>
               <h2 className="display mt-4 max-w-md text-4xl font-semibold leading-[1.02]">
                 What the score is <span className="text-gold">not.</span>
               </h2>
-              <p className="mt-3 max-w-md text-sm leading-7 text-cream/60">
+              <p className="mt-3 max-w-md text-sm leading-7 text-white/60">
                 Trufynd gives an opinion about someone else&apos;s ad. A wrong opinion can hurt an honest seller, so
                 the product is built with three limits.
               </p>
@@ -224,10 +224,10 @@ export function TrustGuidePage() {
               ].map((item) => {
                 const Icon = item.icon;
                 return (
-                  <div key={item.title} className="rounded-2xl border border-cream/10 bg-cream/[0.05] p-4">
+                  <div key={item.title} className="rounded-2xl border border-white/10 bg-white/[0.05] p-4">
                     <Icon size={18} className="text-gold" />
                     <p className="mt-2 text-[12px] font-extrabold">{item.title}</p>
-                    <p className="mt-1 text-[10.5px] leading-5 text-cream/50">{item.copy}</p>
+                    <p className="mt-1 text-[10.5px] leading-5 text-white/50">{item.copy}</p>
                   </div>
                 );
               })}

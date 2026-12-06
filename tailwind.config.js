@@ -57,7 +57,7 @@ export default {
         '5xl': '2.5rem',
       },
       maxWidth: {
-        shell: '1240px',
+        shell: '1560px',
       },
       keyframes: {
         'fade-up': {

@@ -26,7 +26,7 @@ export function BandBadge({
       className={cn(
         'inline-flex items-center gap-1.5 rounded-full font-extrabold',
         dark
-          ? 'bg-cream/10 text-cream ring-1 ring-cream/15'
+          ? 'bg-white/10 text-white ring-1 ring-white/15'
           : cn(meta.bg, meta.text, 'ring-1', meta.border),
         size === 'xs' && 'px-2 py-1 text-[10px]',
         size === 'sm' && 'px-2.5 py-1.5 text-[11px]',
@@ -36,7 +36,7 @@ export function BandBadge({
       <Icon size={size === 'md' ? 15 : 12} strokeWidth={2.4} aria-hidden="true" />
       {meta.label}
       {typeof score === 'number' && (
-        <span className={cn('ml-0.5 tabular-nums', dark ? 'text-cream/65' : 'opacity-65')}>{score}</span>
+        <span className={cn('ml-0.5 tabular-nums', dark ? 'text-white/65' : 'opacity-65')}>{score}</span>
       )}
     </span>
   );

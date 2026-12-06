@@ -133,7 +133,7 @@ export function Navbar() {
                   aria-expanded={menuOpen}
                   aria-haspopup="menu"
                 >
-                  <span className="grid h-8 w-8 place-items-center rounded-full bg-forest text-[11px] font-black text-cream ring-2 ring-gold/50">
+                  <span className="grid h-8 w-8 place-items-center rounded-full bg-forest text-[11px] font-black text-white ring-2 ring-gold/50">
                     {initials(user.name)}
                   </span>
                   <span className="max-w-[92px] truncate text-xs font-extrabold">{user.name.split(' ')[0]}</span>

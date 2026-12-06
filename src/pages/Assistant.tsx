@@ -19,8 +19,11 @@ import {
 } from 'lucide-react';
 import type { Listing, SearchResponse } from '../lib/types';
 import { api } from '../lib/api';
-import { cn, formatPKR, timeAgo } from '../lib/format';
+import { cn, formatPKR, initials, timeAgo } from '../lib/format';
 import { BandBadge } from '../components/BandBadge';
+import { Logo } from '../components/Logo';
+import { ThemeToggle } from '../components/ThemeToggle';
+import { useAuth } from '../context/AuthContext';
 import { fallbackPhoto } from '../lib/images';
 
 interface ChatMessage {
@@ -82,6 +85,7 @@ function relative(value: string) {
 
 export function AssistantPage() {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [sessions, setSessions] = useState<ChatSession[]>([]);
   const [activeId, setActiveId] = useState('');
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -217,12 +221,34 @@ export function AssistantPage() {
   };
 
   return (
-    <div className="relative min-h-[calc(100vh-68px)] bg-paper">
-      <div className="mx-auto flex min-h-[calc(100vh-68px)] w-full max-w-shell">
+    <div className="flex h-screen flex-col overflow-hidden bg-paper">
+      <header className="flex h-16 shrink-0 items-center justify-between border-b border-line bg-cream px-4 sm:px-6">
+        <div className="flex items-center gap-3">
+          <Logo />
+          <span className="hidden h-6 w-px bg-line sm:block" />
+          <span className="hidden text-[11px] font-extrabold text-muted sm:block">Agent Trufynd</span>
+        </div>
+        <div className="flex items-center gap-2">
+          <Link to="/search" className="hidden rounded-full px-3 py-2 text-[11px] font-extrabold text-ink/60 hover:bg-paper hover:text-ink sm:block">
+            Explore listings
+          </Link>
+          <ThemeToggle />
+          {user ? (
+            <Link to="/watchlist" className="flex items-center gap-2 rounded-full border border-line bg-paper py-1 pl-1 pr-2.5">
+              <span className="grid h-7 w-7 place-items-center rounded-full bg-forest text-[9px] font-black text-white">{initials(user.name)}</span>
+              <span className="hidden max-w-[80px] truncate text-[10px] font-extrabold sm:block">{user.name.split(' ')[0]}</span>
+            </Link>
+          ) : (
+            <Link to="/login" className="btn-primary btn-sm">Sign in</Link>
+          )}
+        </div>
+      </header>
+
+      <div className="flex min-h-0 flex-1">
         {/* Sidebar */}
         <aside
           className={cn(
-            'fixed inset-y-0 left-0 z-[80] flex w-[286px] -translate-x-full flex-col border-r border-line bg-cream p-4 transition-transform lg:static lg:translate-x-0',
+            'fixed inset-y-0 left-0 z-[80] flex h-full w-[286px] -translate-x-full flex-col border-r border-line bg-cream p-4 transition-transform lg:static lg:translate-x-0',
             sidebarOpen && 'translate-x-0',
           )}
         >

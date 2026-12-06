@@ -137,7 +137,7 @@ export function HomePage() {
               Know the ad
               <br />
               before you{' '}
-              <span className="relative inline-block text-forest">
+              <span className="relative inline-block text-gold">
                 pay.
                 <svg
                   viewBox="0 0 180 12"
@@ -200,16 +200,16 @@ export function HomePage() {
               <div className="absolute inset-0 bg-gradient-to-t from-forest-deep/60 via-transparent to-forest-deep/10" />
 
               <div className="absolute left-4 top-4 flex items-center gap-2 sm:left-5 sm:top-5">
-                <span className="rounded-full border border-cream/30 bg-forest-deep/55 px-3 py-1.5 text-[10px] font-extrabold text-cream backdrop-blur-md">
+                <span className="rounded-full border border-white/30 bg-forest-deep/55 px-3 py-1.5 text-[10px] font-extrabold text-white backdrop-blur-md">
                   Islamabad · For sale
                 </span>
-                <span className="rounded-full border border-cream/30 bg-cream/90 px-3 py-1.5 text-[10px] font-extrabold text-forest backdrop-blur">
+                <span className="rounded-full border border-white/30 bg-cream/90 px-3 py-1.5 text-[10px] font-extrabold text-forest backdrop-blur">
                   Live example
                 </span>
               </div>
 
               <div className="absolute inset-x-4 bottom-4 sm:inset-x-5 sm:bottom-5">
-                <div className="flex items-end justify-between gap-3 rounded-[1.4rem] border border-cream/20 bg-cream/95 p-3.5 shadow-lift backdrop-blur-md">
+                <div className="flex items-end justify-between gap-3 rounded-[1.4rem] border border-white/20 bg-cream/95 p-3.5 shadow-lift backdrop-blur-md">
                   <div className="min-w-0">
                     <p className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-muted">
                       {picks[0]?.location?.replace(/,?\s*Pakistan$/i, '').slice(0, 34) || 'F-8, Islamabad'}
@@ -360,17 +360,17 @@ export function HomePage() {
 
       {/* TRUST REPORT */}
       <section className="container-x pt-16 sm:pt-24">
-        <div className="surface-dark grain relative overflow-hidden rounded-[2rem] px-5 py-10 text-cream shadow-lift sm:px-8 sm:py-12 lg:px-12">
+        <div className="surface-dark grain relative overflow-hidden rounded-[2rem] px-5 py-10 text-white shadow-lift sm:px-8 sm:py-12 lg:px-12">
           <div className="absolute right-0 top-0 h-64 w-64 rounded-full bg-gold/10 blur-3xl" />
           <div className="relative grid gap-10 lg:grid-cols-[0.86fr_1.14fr] lg:items-center">
             <div>
-              <span className="inline-flex items-center gap-2 rounded-full border border-cream/15 px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.18em] text-cream/70">
+              <span className="inline-flex items-center gap-2 rounded-full border border-white/15 px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.18em] text-white/70">
                 <ShieldCheck size={12} className="text-gold" /> The trust report
               </span>
               <h2 className="display mt-5 max-w-md text-4xl font-semibold leading-[1.02] sm:text-[48px]">
                 A score you can actually <span className="text-gold">read.</span>
               </h2>
-              <p className="mt-4 max-w-md text-sm leading-7 text-cream/60">
+              <p className="mt-4 max-w-md text-sm leading-7 text-white/60">
                 No mystery algorithm. Every listing shows the five checks, the points each one earned, and the exact
                 evidence behind it. A safe word and a colour are always shown together.
               </p>
@@ -383,7 +383,7 @@ export function HomePage() {
                   ['Seller', 15],
                   ['Reports', 10],
                 ].map(([label, weight]) => (
-                  <span key={label} className="rounded-full border border-cream/15 bg-cream/[0.06] px-3 py-1.5 text-[10px] font-extrabold text-cream/80">
+                  <span key={label} className="rounded-full border border-white/15 bg-white/[0.06] px-3 py-1.5 text-[10px] font-extrabold text-white/80">
                     {label} <span className="text-gold">{weight}</span>
                   </span>
                 ))}
@@ -393,27 +393,27 @@ export function HomePage() {
                 <Link to="/trust" className="btn-gold">
                   See how scoring works <ArrowUpRight size={15} />
                 </Link>
-                <Link to="/search?band=high" className="btn border border-cream/20 px-5 py-3 text-cream hover:bg-cream/10">
+                <Link to="/search?band=high" className="btn border border-white/20 px-5 py-3 text-white hover:bg-white/10">
                   See flagged ads
                 </Link>
               </div>
 
-              <p className="mt-5 max-w-sm text-[10.5px] leading-5 text-cream/40">
+              <p className="mt-5 max-w-sm text-[10.5px] leading-5 text-white/40">
                 The score is an automatic check, not a guarantee. Trufynd never deletes an ad and never asks for a
                 payment.
               </p>
             </div>
 
-            <div className="rounded-[1.6rem] border border-cream/10 bg-cream/[0.055] p-4 backdrop-blur-sm sm:p-5">
+            <div className="rounded-[1.6rem] border border-white/10 bg-white/[0.055] p-4 backdrop-blur-sm sm:p-5">
               <div className="flex items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
                   <ScoreRing score={sampleScore} band="safe" size={72} dark />
                   <div>
-                    <p className="text-[10px] font-extrabold uppercase tracking-[0.15em] text-cream/45">Live report</p>
+                    <p className="text-[10px] font-extrabold uppercase tracking-[0.15em] text-white/45">Live report</p>
                     <p className="mt-1 text-sm font-extrabold">{picks[0]?.title?.slice(0, 46) || 'The Centaurus apartment'}</p>
                     <div className="mt-1.5 flex items-center gap-2">
                       <BandBadge band="safe" dark size="xs" />
-                      <span className="text-[10px] font-semibold text-cream/45">Checked {timeAgo(picks[0]?.lastSeen)}</span>
+                      <span className="text-[10px] font-semibold text-white/45">Checked {timeAgo(picks[0]?.lastSeen)}</span>
                     </div>
                   </div>
                 </div>
@@ -423,7 +423,7 @@ export function HomePage() {
                 {sampleFactors.slice(0, 4).map((factor) => (
                   <FactorRow key={factor.key} factor={factor} dark />
                 ))}
-                <Link to={picks[0] ? `/listing/${picks[0].uid}` : '/trust'} className="flex items-center justify-center gap-1.5 rounded-2xl border border-cream/10 py-2.5 text-[11px] font-extrabold text-cream/70 transition hover:bg-cream/10 hover:text-cream">
+                <Link to={picks[0] ? `/listing/${picks[0].uid}` : '/trust'} className="flex items-center justify-center gap-1.5 rounded-2xl border border-white/10 py-2.5 text-[11px] font-extrabold text-white/70 transition hover:bg-white/10 hover:text-white">
                   Open the full report <ArrowRight size={13} />
                 </Link>
               </div>
@@ -533,10 +533,10 @@ export function HomePage() {
                 </span>
                 <div className="absolute inset-x-3 bottom-3 flex items-end justify-between gap-2">
                   <div>
-                    <p className="text-[10px] font-bold text-cream/70">{risky?.location || 'Rawalpindi'}</p>
-                    <p className="text-sm font-extrabold text-cream">{risky?.title?.slice(0, 42) || '5 Marla house, urgent sale'}</p>
+                    <p className="text-[10px] font-bold text-white/70">{risky?.location || 'Rawalpindi'}</p>
+                    <p className="text-sm font-extrabold text-white">{risky?.title?.slice(0, 42) || '5 Marla house, urgent sale'}</p>
                   </div>
-                  <p className="display shrink-0 text-xl font-semibold text-cream">{formatPKR(risky?.price || 4_500_000)}</p>
+                  <p className="display shrink-0 text-xl font-semibold text-white">{formatPKR(risky?.price || 4_500_000)}</p>
                 </div>
               </div>
               <div className="space-y-2 p-4">
@@ -573,7 +573,7 @@ export function HomePage() {
 
       {/* CTA */}
       <section className="container-x pt-16 sm:pt-24">
-        <div className="relative overflow-hidden rounded-[2rem] bg-forest px-6 py-12 text-cream shadow-lift sm:px-10 sm:py-14">
+        <div className="relative overflow-hidden rounded-[2rem] bg-forest px-6 py-12 text-white shadow-lift sm:px-10 sm:py-14">
           <div className="pointer-events-none absolute -right-16 -top-20 h-72 w-72 rounded-full border-[22px] border-gold/15" />
           <div className="pointer-events-none absolute -bottom-24 left-1/3 h-64 w-64 rounded-full bg-mint/10 blur-3xl" />
           <div className="relative flex flex-col items-start justify-between gap-8 lg:flex-row lg:items-center">
@@ -582,7 +582,7 @@ export function HomePage() {
               <h2 className="display mt-3 max-w-xl text-4xl font-semibold leading-[1.02] sm:text-[46px]">
                 Check the next ad before you <span className="text-gold">pay.</span>
               </h2>
-              <p className="mt-3 max-w-lg text-sm leading-6 text-cream/60">
+              <p className="mt-3 max-w-lg text-sm leading-6 text-white/60">
                 Search 69,000 listings from three marketplaces, read the evidence, and save anything you want us to
                 watch.
               </p>
@@ -591,7 +591,7 @@ export function HomePage() {
               <Link to="/search" className="btn-gold btn-lg">
                 Start searching <ArrowRight size={17} />
               </Link>
-              <Link to="/register" className="btn border border-cream/20 px-6 py-4 text-cream hover:bg-cream/10">
+              <Link to="/register" className="btn border border-white/20 px-6 py-4 text-white hover:bg-white/10">
                 Create free account
               </Link>
             </div>

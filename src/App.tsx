@@ -23,6 +23,7 @@ export default function App() {
       <AuthProvider>
         <ToastProvider>
           <Routes>
+            <Route path="/assistant" element={<AssistantPage />} />
             <Route element={<Layout />}>
               <Route path="/" element={<HomePage />} />
               <Route path="/search" element={<SearchPage />} />
@@ -31,7 +32,6 @@ export default function App() {
               <Route path="/alerts" element={<AlertsPage />} />
               <Route path="/verify" element={<VerifyPage />} />
               <Route path="/trust" element={<TrustGuidePage />} />
-              <Route path="/assistant" element={<AssistantPage />} />
               <Route path="/referral" element={<ReferralPage />} />
               <Route path="/affiliate" element={<AffiliatePage />} />
               <Route path="/welcome" element={<WelcomePage />} />

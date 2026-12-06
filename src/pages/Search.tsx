@@ -190,14 +190,14 @@ export function SearchPage() {
               <button
                 type="button"
                 onClick={() => setView('list')}
-                className={cn('inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-extrabold transition', view === 'list' ? 'bg-forest text-cream' : 'text-muted hover:text-ink')}
+                className={cn('inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-extrabold transition', view === 'list' ? 'bg-forest text-white' : 'text-muted hover:text-ink')}
               >
                 <LayoutGrid size={13} /> Grid
               </button>
               <button
                 type="button"
                 onClick={() => setView('map')}
-                className={cn('inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-extrabold transition', view === 'map' ? 'bg-forest text-cream' : 'text-muted hover:text-ink')}
+                className={cn('inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-extrabold transition', view === 'map' ? 'bg-forest text-white' : 'text-muted hover:text-ink')}
               >
                 <MapIcon size={13} /> Map
               </button>
@@ -216,7 +216,7 @@ export function SearchPage() {
               <ChevronDown size={13} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted" />
             </div>
             <button type="button" onClick={() => setFiltersOpen(true)} className="btn-outline btn-sm lg:hidden">
-              <ListFilter size={14} /> Filters {activeChips.length > 0 && <span className="rounded-full bg-forest px-1.5 text-[9px] text-cream">{activeChips.length}</span>}
+              <ListFilter size={14} /> Filters {activeChips.length > 0 && <span className="rounded-full bg-forest px-1.5 text-[9px] text-white">{activeChips.length}</span>}
             </button>
           </div>
         </div>
@@ -289,7 +289,7 @@ export function SearchPage() {
                             onClick={() => update({ page })}
                             className={cn(
                               'h-9 min-w-9 rounded-full px-3 text-[11px] font-extrabold transition',
-                              page === filters.page ? 'bg-forest text-cream' : 'border border-line bg-cream text-muted hover:border-forest/25 hover:text-forest',
+                              page === filters.page ? 'bg-forest text-white' : 'border border-line bg-cream text-muted hover:border-forest/25 hover:text-forest',
                             )}
                           >
                             {page}

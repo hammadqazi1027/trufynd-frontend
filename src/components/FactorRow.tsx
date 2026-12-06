@@ -30,25 +30,25 @@ export function FactorRow({
   const pct = Math.round((factor.points / factor.max) * 100);
 
   return (
-    <div className={cn('rounded-2xl border p-4', dark ? 'border-cream/10 bg-cream/[0.04]' : 'border-line bg-surface')}>
+    <div className={cn('rounded-2xl border p-4', dark ? 'border-white/10 bg-white/[0.04]' : 'border-line bg-surface')}>
       <div className="flex items-start gap-3">
         <span
           className={cn(
             'grid h-9 w-9 shrink-0 place-items-center rounded-xl',
-            dark ? 'bg-cream/10 text-cream/80' : 'bg-paper text-forest',
+            dark ? 'bg-white/10 text-white/80' : 'bg-paper text-forest',
           )}
         >
           <Icon size={16} strokeWidth={1.9} />
         </span>
         <div className="min-w-0 flex-1">
           <div className="flex items-center justify-between gap-3">
-            <p className={cn('text-[13px] font-extrabold', dark ? 'text-cream' : 'text-ink')}>{factor.label}</p>
-            <p className={cn('shrink-0 text-[11px] font-black tabular-nums', dark ? 'text-cream/70' : 'text-muted')}>
+            <p className={cn('text-[13px] font-extrabold', dark ? 'text-white' : 'text-ink')}>{factor.label}</p>
+            <p className={cn('shrink-0 text-[11px] font-black tabular-nums', dark ? 'text-white/70' : 'text-muted')}>
               {factor.points}
               <span className="opacity-50">/{factor.max}</span>
             </p>
           </div>
-          <div className={cn('mt-2 h-1.5 overflow-hidden rounded-full', dark ? 'bg-cream/10' : 'bg-line/60')}>
+          <div className={cn('mt-2 h-1.5 overflow-hidden rounded-full', dark ? 'bg-white/10' : 'bg-line/60')}>
             <div
               className="h-full rounded-full transition-all duration-700"
               style={{
@@ -62,14 +62,14 @@ export function FactorRow({
               }}
             />
           </div>
-          <p className={cn('mt-2.5 text-[11.5px] leading-5', dark ? 'text-cream/60' : 'text-muted')}>{factor.reason}</p>
+          <p className={cn('mt-2.5 text-[11.5px] leading-5', dark ? 'text-white/60' : 'text-muted')}>{factor.reason}</p>
           <div className="mt-2.5 flex flex-wrap gap-1.5">
             {factor.evidence?.slice(0, 4).map((item, index) => (
               <span
                 key={index}
                 className={cn(
                   'rounded-full px-2 py-1 text-[9.5px] font-bold',
-                  dark ? 'bg-cream/[0.07] text-cream/60' : 'bg-paper text-ink/55',
+                  dark ? 'bg-white/[0.07] text-white/60' : 'bg-paper text-ink/55',
                 )}
               >
                 {item}
