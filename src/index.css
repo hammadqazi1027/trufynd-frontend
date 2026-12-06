@@ -135,8 +135,15 @@
     @apply btn bg-forest text-white shadow-soft hover:-translate-y-0.5 hover:bg-forest-deep hover:shadow-lift;
   }
 
+  .dark .btn-primary {
+    background-color: #c24a16;
+  }
+  .dark .btn-primary:hover {
+    background-color: #a83a0f;
+  }
+
   .btn-gold {
-    @apply btn bg-gold text-white shadow-soft hover:-translate-y-0.5 hover:bg-gold-deep hover:shadow-lift;
+    @apply btn bg-[#c24a16] text-white shadow-soft hover:-translate-y-0.5 hover:bg-[#a83a0f] hover:shadow-lift;
   }
 
   .btn-outline {
