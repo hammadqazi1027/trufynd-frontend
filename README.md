@@ -85,3 +85,5 @@ Copy `.env.example` to `.env` only if you need overrides.
 demo@trufynd.pk
 Trufynd@123
 ```
+
+<!-- deploy check -->
