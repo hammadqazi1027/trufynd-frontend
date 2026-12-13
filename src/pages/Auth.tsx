@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowRight, Check, Eye, EyeOff, Loader2, Lock, Mail, ShieldCheck, Sparkles, Star, UserRound } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
@@ -80,9 +80,10 @@ function AuthShell({ mode }: { mode: 'login' | 'register' }) {
   const [submitting, setSubmitting] = useState(false);
   const [captcha, setCaptcha] = useState('');
   const [error, setError] = useState('');
+  const skipRedirect = useRef(false);
 
   useEffect(() => {
-    if (!loading && user) navigate(next, { replace: true });
+    if (!loading && user && !skipRedirect.current) navigate(next, { replace: true });
   }, [user, loading, navigate, next]);
 
   const submit = async (event: React.FormEvent) => {
@@ -101,12 +102,14 @@ function AuthShell({ mode }: { mode: 'login' | 'register' }) {
         toast('Welcome back.', 'success');
         navigate(next, { replace: true });
       } else {
+        skipRedirect.current = true;
         await register(name.trim(), email, password);
         localStorage.setItem('tf_onboarding_pending', 'true');
-        toast('Your account is ready. Let us set up your search.', 'success');
-        navigate(`/welcome?next=${encodeURIComponent(next)}`, { replace: true });
+        toast('Account created. We are sending a six-digit code to your email.', 'success');
+        navigate(`/verify?welcome=1&next=${encodeURIComponent(next)}`, { replace: true });
       }
     } catch (err) {
+      skipRedirect.current = false;
       setError(err instanceof ApiError ? err.message : 'Something went wrong. Please try again.');
     } finally {
       setSubmitting(false);
@@ -253,11 +256,6 @@ function AuthShell({ mode }: { mode: 'login' | 'register' }) {
           )}
         </p>
 
-        {!isLogin && (
-          <p className="mt-4 text-center text-[9.5px] leading-4 text-muted/60">
-            By creating an account you agree to use Trufynd as an information tool. We never ask for payment details.
-          </p>
-        )}
       </div>
 
       <AuthVisual />

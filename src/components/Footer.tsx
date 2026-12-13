@@ -18,7 +18,7 @@ const COLUMNS = [
   {
     title: 'For sellers',
     links: [
-      { label: 'Verify your phone', to: '/verify' },
+      { label: 'Verify your email', to: '/verify' },
       { label: 'Create an account', to: '/register' },
       { label: 'Sign in', to: '/login' },
     ],

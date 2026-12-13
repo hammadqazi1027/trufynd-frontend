@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
   BadgeCheck,
@@ -23,6 +23,10 @@ export function VerifyPage() {
   const { user, loading: authLoading, refresh } = useAuth();
   const { toast } = useToast();
   const location = useLocation();
+  const navigate = useNavigate();
+  const welcome = new URLSearchParams(location.search).get('welcome') === '1';
+  const next = new URLSearchParams(location.search).get('next') || '/watchlist';
+  const autoStarted = useRef(false);
   const [step, setStep] = useState<Step>('email');
   const [email, setEmail] = useState('');
   const [devCode, setDevCode] = useState('');
@@ -74,6 +78,16 @@ export function VerifyPage() {
     } finally {
       setSubmitting(false);
     }
+  };
+
+  useEffect(() => {
+    if (!welcome || autoStarted.current || authLoading || !user || user.emailVerified || step !== 'email') return;
+    autoStarted.current = true;
+    void start();
+  }, [welcome, authLoading, user, step]);
+
+  const skip = () => {
+    navigate(welcome ? `/welcome?next=${encodeURIComponent(next)}` : '/search');
   };
 
   const confirm = async (value = code.join('')) => {
@@ -131,7 +145,7 @@ export function VerifyPage() {
         <EmptyState
           icon="trust"
           title="Sign in to verify your email"
-          description="Only a signed-in user can request a Gmail verification code. Verification adds a badge and 15 points to the seller part of your profile."
+          description="Only a signed-in user can request a Gmail verification code. Verification adds a verified badge to your Trufynd profile."
           action={<Link to={`/login?next=${encodeURIComponent(location.pathname)}`} className="btn-primary">Sign in</Link>}
         />
       </div>
@@ -153,7 +167,7 @@ export function VerifyPage() {
           </h1>
           <p className="mt-4 max-w-md text-sm leading-7 text-white/60">
             We email a six-digit code to your Gmail address. It proves there is a real person behind the account and
-            adds 15 points to the seller part of the trust score.
+            adds a verified badge to your Trufynd profile.
           </p>
 
           <div className="mt-7 space-y-3">
@@ -219,6 +233,9 @@ export function VerifyPage() {
               <p className="mt-3 text-center text-[9.5px] leading-4 text-muted/60">
                 The code is stored as a hash, expires after 10 minutes and allows five attempts.
               </p>
+              <button type="button" onClick={skip} className="mt-2 w-full py-2 text-[10.5px] font-extrabold text-muted hover:text-ink">
+                Skip for now
+              </button>
             </div>
           )}
 
@@ -275,6 +292,9 @@ export function VerifyPage() {
               <button type="button" onClick={() => setStep('email')} className="mt-2 w-full py-2 text-[10.5px] font-extrabold text-muted hover:text-ink">
                 Use a different account
               </button>
+              <button type="button" onClick={skip} className="w-full py-2 text-[10.5px] font-extrabold text-muted/70 hover:text-ink">
+                Skip for now
+              </button>
             </div>
           )}
 
@@ -291,10 +311,16 @@ export function VerifyPage() {
                 <p className="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.14em] text-safe-deep">
                   <BadgeCheck size={13} /> Verified email
                 </p>
-                <p className="mt-1 text-[11px] font-semibold text-safe-deep/70">+15 points on the seller check</p>
+                <p className="mt-1 text-[11px] font-semibold text-safe-deep/70">Verified email badge</p>
               </div>
               <div className="mt-6 flex flex-col gap-2">
-                <Link to="/search" className="btn-primary w-full">Back to listings <ArrowRight size={15} /></Link>
+                {welcome ? (
+                  <Link to={`/welcome?next=${encodeURIComponent(next)}`} className="btn-primary w-full">
+                    Continue to onboarding <ArrowRight size={15} />
+                  </Link>
+                ) : (
+                  <Link to="/search" className="btn-primary w-full">Back to listings <ArrowRight size={15} /></Link>
+                )}
                 <Link to="/watchlist" className="btn-outline w-full">Open my watchlist</Link>
               </div>
             </div>

@@ -1,4 +1,4 @@
-import { Outlet } from 'react-router-dom';
+import { Outlet, useLocation } from 'react-router-dom';
 import { Navbar } from './Navbar';
 import { Footer } from './Footer';
 import { ScrollToTop } from './ScrollToTop';
@@ -11,6 +11,9 @@ import { UtmTracker } from './UtmTracker';
 import { ErrorBoundary } from './ErrorBoundary';
 
 export function Layout() {
+  const { pathname } = useLocation();
+  const authPage = pathname === '/login' || pathname === '/register';
+
   return (
     <div className="flex min-h-screen flex-col">
       <a
@@ -29,10 +32,10 @@ export function Layout() {
           <Outlet />
         </ErrorBoundary>
       </main>
-      <Footer />
-      <ChatBox />
-      <FloatingContact />
-      <BackToTop />
+      {!authPage && <Footer />}
+      {!authPage && <ChatBox />}
+      {!authPage && <FloatingContact />}
+      {!authPage && <BackToTop />}
       <CookieBanner />
     </div>
   );
