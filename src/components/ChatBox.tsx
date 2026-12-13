@@ -81,8 +81,7 @@ export function ChatBox() {
     }
 
     try {
-      const purpose = /rent|kiraya|kiraye|for rent/i.test(query) ? 'for-rent' : 'for-sale';
-      const res = await api.get<SearchResponse>(`/listings?q=${encodeURIComponent(query)}&purpose=${purpose}&pageSize=3`);
+      const res = await api.get<SearchResponse>(`/listings?q=${encodeURIComponent(query)}&pageSize=3`);
       const chips = res.parsed?.chips || [];
       const parsedFilters = res.parsed?.filters || {};
       const noFilters = Boolean(res.parsed) && Object.keys(parsedFilters).length === 0;
