@@ -84,11 +84,15 @@ export function ChatBox() {
       const purpose = /rent|kiraya|kiraye|for rent/i.test(query) ? 'for-rent' : 'for-sale';
       const res = await api.get<SearchResponse>(`/listings?q=${encodeURIComponent(query)}&purpose=${purpose}&pageSize=3`);
       const chips = res.parsed?.chips || [];
+      const parsedFilters = res.parsed?.filters || {};
+      const noFilters = Boolean(res.parsed) && Object.keys(parsedFilters).length === 0;
       const total = res.total;
-      const shown = res.items.slice(0, 3).length;
-      const reply = total > 0
-        ? `I found ${total.toLocaleString('en-PK')} matching listing${total === 1 ? '' : 's'}. ${shown === 1 ? 'Here is the top match' : `Here are ${shown} with their trust scores`}.`
-        : 'I could not find a match for that sentence. Try a category, a city, a sector or a budget — for example “plots in Islamabad under 2 crore”.';
+      const itemCount = noFilters ? 0 : res.items.slice(0, 3).length;
+      const reply = noFilters
+        ? 'I could not find a search in that sentence. Tell me a city, a category or a budget — for example “house for rent in Islamabad” or “cars under 40 lakh”.'
+        : total > 0
+          ? `I found ${total.toLocaleString('en-PK')} matching listing${total === 1 ? '' : 's'}. ${itemCount === 1 ? 'Here is the top match' : `Here are ${itemCount} with their trust scores`}.`
+          : 'I could not find a match for that sentence. Try a category, a city, a sector or a budget — for example “plots in Islamabad under 2 crore”.';
       setMessages((prev) => [
         ...prev,
         {
@@ -96,8 +100,8 @@ export function ChatBox() {
           role: 'assistant',
           text: reply,
           chips,
-          items: res.items.slice(0, 3),
-          query,
+          items: noFilters ? [] : res.items.slice(0, 3),
+          query: noFilters ? '' : query,
         },
       ]);
       setNextId((id) => id + 2);

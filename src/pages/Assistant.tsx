@@ -212,17 +212,21 @@ export function AssistantPage() {
       const purpose = /rent|kiraya|kiraye|for rent/i.test(query) ? 'for-rent' : 'for-sale';
       const res = await api.get<SearchResponse>(`/listings?q=${encodeURIComponent(query)}&purpose=${purpose}&pageSize=3`);
       const chips = res.parsed?.chips || [];
-      const shown = res.items.slice(0, 3);
-      const reply = res.total > 0
-        ? `I found ${res.total.toLocaleString('en-PK')} matching listing${res.total === 1 ? '' : 's'}. ${shown.length === 1 ? 'Here is the top match' : `Here are ${shown.length} with the strongest trust signals`}.`
-        : 'I could not find a match for that sentence. Try a category, a city, a sector or a budget — for example “plots in Islamabad under 2 crore”.';
+      const parsedFilters = res.parsed?.filters || {};
+      const noFilters = Boolean(res.parsed) && Object.keys(parsedFilters).length === 0;
+      const shown = noFilters ? [] : res.items.slice(0, 3);
+      const reply = noFilters
+        ? 'I could not find a search in that sentence. Tell me a city, a category or a budget — for example “house for rent in Islamabad” or “cars under 40 lakh”.'
+        : res.total > 0
+          ? `I found ${res.total.toLocaleString('en-PK')} matching listing${res.total === 1 ? '' : 's'}. ${shown.length === 1 ? 'Here is the top match' : `Here are ${shown.length} with the strongest trust signals`}.`
+          : 'I could not find a match for that sentence. Try a category, a city, a sector or a budget — for example “plots in Islamabad under 2 crore”.';
       const assistant: ChatMessage = {
         id: Date.now() + 1,
         role: 'assistant',
         text: reply,
         chips,
         items: shown,
-        query,
+        query: noFilters ? '' : query,
         at: new Date().toISOString(),
       };
       updateActive((session) => ({ ...session, updatedAt: assistant.at, messages: [...session.messages, assistant] }));

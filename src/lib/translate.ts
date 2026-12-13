@@ -62,6 +62,9 @@ const URDU_EN: Array<[string, string]> = [
   ['باتھ', 'bath'],
   ['مارلہ', 'marla'],
   ['کنال', 'kanal'],
+  ['مہینے', 'months'],
+  ['مہینہ', 'month'],
+  ['ماہ', 'month'],
   ['لاکھ', 'lakh'],
   ['کروڑ', 'crore'],
   ['ہزار', 'thousand'],
@@ -154,8 +157,14 @@ export async function translateToEnglish(text: string, from: 'en' | 'ur'): Promi
         translated.trim() &&
         !/MYMEMORY WARNING|QUERY LENGTH LIMIT/i.test(translated)
       ) {
+        let translatedText = decodeEntities(translated).trim();
+        const monthInOriginal = /(?:ماہ|مہین|mahin|mahina|mahine|month)/i.test(clean);
+        const marlaInOriginal = /(?:مارلہ|marla)/i.test(clean);
+        if (monthInOriginal && !marlaInOriginal) {
+          translatedText = translatedText.replace(/\bmarlas?\b/gi, 'months');
+        }
         return {
-          text: decodeEntities(translated).trim(),
+          text: translatedText,
           translated: true,
           provider: 'MyMemory',
         };
