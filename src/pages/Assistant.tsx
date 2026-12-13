@@ -9,6 +9,7 @@ import {
   Loader2,
   Menu,
   MessageSquarePlus,
+  Mic,
   Search,
   Send,
   ShieldCheck,
@@ -25,11 +26,14 @@ import { Logo } from '../components/Logo';
 import { ThemeToggle } from '../components/ThemeToggle';
 import { useAuth } from '../context/AuthContext';
 import { fallbackPhoto } from '../lib/images';
+import { useVoiceInput } from '../lib/voice';
+import { translateToEnglish } from '../lib/translate';
 
 interface ChatMessage {
   id: number;
   role: 'assistant' | 'user';
   text: string;
+  translation?: string;
   chips?: Array<{ key: string; label: string }>;
   items?: Listing[];
   query?: string;
@@ -91,6 +95,7 @@ export function AssistantPage() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [chatSearch, setChatSearch] = useState('');
   const [draft, setDraft] = useState('');
+  const [lang, setLang] = useState<'en' | 'ur'>('en');
   const [sending, setSending] = useState(false);
   const [copiedId, setCopiedId] = useState<number | null>(null);
   const [deleteId, setDeleteId] = useState<string | null>(null);
@@ -164,23 +169,48 @@ export function AssistantPage() {
     setSessions((prev) => prev.map((session) => (session.id === activeId ? updater(session) : session)));
   };
 
-  const send = async (value = draft) => {
-    const text = value.trim();
-    if (!text || sending || !active) return;
+  const send = async (value = draft, sourceLang: 'en' | 'ur' = 'en') => {
+    const original = value.trim();
+    if (!original || sending || !active) return;
     const now = new Date().toISOString();
-    const userMessage: ChatMessage = { id: Date.now(), role: 'user', text, at: now };
+    const userMessage: ChatMessage = { id: Date.now(), role: 'user', text: original, at: now };
     updateActive((session) => ({
       ...session,
-      title: session.messages.length === 0 ? text.slice(0, 52) : session.title,
+      title: session.messages.length === 0 ? original.slice(0, 52) : session.title,
       updatedAt: now,
       messages: [...session.messages, userMessage],
     }));
     setDraft('');
     setSending(true);
 
+    let query = original;
+    if (sourceLang === 'ur') {
+      const translated = await translateToEnglish(original, 'ur');
+      if (!translated.translated) {
+        const assistant: ChatMessage = {
+          id: Date.now() + 1,
+          role: 'assistant',
+          text: 'I could not translate that Urdu query. Please try again, or type the search in English.',
+          at: new Date().toISOString(),
+        };
+        updateActive((session) => ({ ...session, updatedAt: assistant.at, messages: [...session.messages, assistant] }));
+        setSending(false);
+        return;
+      }
+      query = translated.text;
+      if (query !== original) {
+        updateActive((session) => ({
+          ...session,
+          messages: session.messages.map((message) =>
+            message.id === userMessage.id ? { ...message, translation: query } : message,
+          ),
+        }));
+      }
+    }
+
     try {
-      const purpose = /rent|kiraya|kiraye|for rent/i.test(text) ? 'for-rent' : 'for-sale';
-      const res = await api.get<SearchResponse>(`/listings?q=${encodeURIComponent(text)}&purpose=${purpose}&pageSize=3`);
+      const purpose = /rent|kiraya|kiraye|for rent/i.test(query) ? 'for-rent' : 'for-sale';
+      const res = await api.get<SearchResponse>(`/listings?q=${encodeURIComponent(query)}&purpose=${purpose}&pageSize=3`);
       const chips = res.parsed?.chips || [];
       const shown = res.items.slice(0, 3);
       const reply = res.total > 0
@@ -192,7 +222,7 @@ export function AssistantPage() {
         text: reply,
         chips,
         items: shown,
-        query: text,
+        query,
         at: new Date().toISOString(),
       };
       updateActive((session) => ({ ...session, updatedAt: assistant.at, messages: [...session.messages, assistant] }));
@@ -209,6 +239,11 @@ export function AssistantPage() {
       textareaRef.current?.focus();
     }
   };
+
+  const voice = useVoiceInput(lang, (transcript) => {
+    setDraft(transcript);
+    void send(transcript, lang);
+  });
 
   const copy = async (message: ChatMessage) => {
     try {
@@ -427,6 +462,11 @@ export function AssistantPage() {
                         )}
                       >
                         {message.text}
+                        {message.role === 'user' && message.translation && (
+                          <span className="mt-1 block border-t border-white/15 pt-1 text-[9px] font-semibold leading-4 text-white/55">
+                            Translated: {message.translation}
+                          </span>
+                        )}
                         {message.role === 'assistant' && (
                           <button
                             type="button"
@@ -497,10 +537,36 @@ export function AssistantPage() {
           </div>
 
           <div className="border-t border-line bg-cream px-4 py-3 sm:px-6">
+            {(voice.listening || voice.interim || voice.error) && (
+              <div className="mx-auto mb-2 max-w-3xl px-1">
+                {voice.error ? (
+                  <p className="text-[9.5px] font-bold leading-4 text-risk-deep">{voice.error}</p>
+                ) : (
+                  <p className="text-[9.5px] font-semibold leading-4 text-muted">
+                    <span className="inline-flex items-center gap-1 text-forest">
+                      <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-risk" />
+                      Listening in {lang === 'ur' ? 'Urdu' : 'English'}
+                    </span>
+                    {voice.interim ? ` · ${voice.interim}` : ' · speak now'}
+                  </p>
+                )}
+              </div>
+            )}
             <form
-              onSubmit={(event) => { event.preventDefault(); send(); }}
+              onSubmit={(event) => { event.preventDefault(); send(draft, lang); }}
               className="mx-auto flex max-w-3xl items-end gap-2 rounded-2xl border border-line bg-surface p-2 shadow-soft focus-within:border-forest/30"
             >
+              <button
+                type="button"
+                onClick={() => {
+                  voice.stop();
+                  setLang((value) => (value === 'en' ? 'ur' : 'en'));
+                }}
+                className="mb-1.5 shrink-0 rounded-full border border-line px-2 py-1 text-[9px] font-extrabold text-muted transition hover:border-forest/25 hover:text-forest"
+                aria-label={lang === 'en' ? 'Switch voice input to Urdu' : 'Switch voice input to English'}
+              >
+                {lang === 'en' ? 'EN' : 'اردو'}
+              </button>
               <Sparkles size={15} className="mb-2.5 ml-1 shrink-0 text-forest/50" />
               <textarea
                 ref={textareaRef}
@@ -509,18 +575,29 @@ export function AssistantPage() {
                 onKeyDown={(event) => {
                   if (event.key === 'Enter' && !event.shiftKey) {
                     event.preventDefault();
-                    send();
+                    send(draft, lang);
                   }
                 }}
                 rows={1}
-                placeholder="Ask for a listing, city, sector or budget…"
+                placeholder={lang === 'ur' ? 'اردو میں پوچھیں…' : 'Ask for a listing, city, sector or budget…'}
                 className="max-h-28 min-h-[36px] flex-1 resize-none bg-transparent px-1 py-2 text-[12px] font-semibold outline-none placeholder:font-medium placeholder:text-muted/55"
                 aria-label="Message Agent Trufynd"
               />
               <button
+                type="button"
+                onClick={voice.start}
+                className={cn(
+                  'mb-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-full transition',
+                  voice.listening ? 'animate-pulse bg-risk text-white' : 'bg-mint-soft text-forest hover:bg-mint',
+                )}
+                aria-label={voice.listening ? 'Stop voice input' : 'Speak your search'}
+              >
+                <Mic size={15} />
+              </button>
+              <button
                 type="submit"
                 disabled={!draft.trim() || sending}
-                className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-forest text-white transition hover:bg-forest-deep disabled:opacity-40"
+                className="mb-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-full bg-forest text-white transition hover:bg-forest-deep disabled:opacity-40"
                 aria-label="Send message"
               >
                 <Send size={15} />

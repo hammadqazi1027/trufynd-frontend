@@ -1,16 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { ArrowRight, Bot, MessageCircle, Send, Sparkles, X } from 'lucide-react';
+import { ArrowRight, Bot, MessageCircle, Mic, Send, X } from 'lucide-react';
 import type { Listing, SearchResponse } from '../lib/types';
 import { api } from '../lib/api';
 import { cn, formatPKR } from '../lib/format';
 import { BandBadge } from './BandBadge';
 import { fallbackPhoto } from '../lib/images';
+import { useVoiceInput } from '../lib/voice';
+import { translateToEnglish } from '../lib/translate';
 
 interface Message {
   id: number;
   role: 'assistant' | 'user';
   text: string;
+  translation?: string;
   chips?: Array<{ key: string; label: string }>;
   items?: Listing[];
   query?: string;
@@ -26,14 +29,15 @@ export function ChatBox() {
   const location = useLocation();
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState('');
+  const [lang, setLang] = useState<'en' | 'ur'>('en');
   const [sending, setSending] = useState(false);
   const [nextId, setNextId] = useState(2);
   const [messages, setMessages] = useState<Message[]>([
     {
       id: 1,
       role: 'assistant',
-      text: 'Hi — I can search Zameen, PakWheels and OLX for you. Try “3 bed house in F-8 under 5 crore”, or ask for a category and budget.',
-      chips: [{ key: 'tip', label: 'I understand full sentences' }],
+      text: 'Hi — I can search Zameen, PakWheels and OLX for you. Ask in English or Urdu, by typing or with the microphone. Try “3 bed house in F-8 under 5 crore”.',
+      chips: [{ key: 'tip', label: 'English + Urdu voice' }],
     },
   ]);
   const bottomRef = useRef<HTMLDivElement>(null);
@@ -43,22 +47,47 @@ export function ChatBox() {
     if (open) bottomRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
   }, [messages, open, sending]);
 
-  const send = async (text: string) => {
-    const value = text.trim();
-    if (!value || sending) return;
-    const userMessage: Message = { id: nextId, role: 'user', text: value };
+  const send = async (text: string, sourceLang: 'en' | 'ur' = 'en') => {
+    const original = text.trim();
+    if (!original || sending) return;
+    const userMessage: Message = { id: nextId, role: 'user', text: original };
     setMessages((prev) => [...prev, userMessage]);
     setNextId((id) => id + 1);
     setInput('');
     setSending(true);
 
+    let query = original;
+    if (sourceLang === 'ur') {
+      const translated = await translateToEnglish(original, 'ur');
+      if (!translated.translated) {
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: nextId + 1,
+            role: 'assistant',
+            text: 'I could not translate that Urdu query. Please try again, or type the search in English.',
+          },
+        ]);
+        setNextId((id) => id + 2);
+        setSending(false);
+        return;
+      }
+      query = translated.text;
+      if (query !== original) {
+        setMessages((prev) =>
+          prev.map((message) => (message.id === userMessage.id ? { ...message, translation: query } : message)),
+        );
+      }
+    }
+
     try {
-      const purpose = /rent|kiraya|kiraye|for rent/i.test(value) ? 'for-rent' : 'for-sale';
-      const res = await api.get<SearchResponse>(`/listings?q=${encodeURIComponent(value)}&purpose=${purpose}&pageSize=3`);
+      const purpose = /rent|kiraya|kiraye|for rent/i.test(query) ? 'for-rent' : 'for-sale';
+      const res = await api.get<SearchResponse>(`/listings?q=${encodeURIComponent(query)}&purpose=${purpose}&pageSize=3`);
       const chips = res.parsed?.chips || [];
       const total = res.total;
+      const shown = res.items.slice(0, 3).length;
       const reply = total > 0
-        ? `I found ${total.toLocaleString('en-PK')} matching listing${total === 1 ? '' : 's'}. Here are three with their trust scores.`
+        ? `I found ${total.toLocaleString('en-PK')} matching listing${total === 1 ? '' : 's'}. ${shown === 1 ? 'Here is the top match' : `Here are ${shown} with their trust scores`}.`
         : 'I could not find a match for that sentence. Try a category, a city, a sector or a budget — for example “plots in Islamabad under 2 crore”.';
       setMessages((prev) => [
         ...prev,
@@ -68,7 +97,7 @@ export function ChatBox() {
           text: reply,
           chips,
           items: res.items.slice(0, 3),
-          query: value,
+          query,
         },
       ]);
       setNextId((id) => id + 2);
@@ -86,6 +115,11 @@ export function ChatBox() {
       setSending(false);
     }
   };
+
+  const voice = useVoiceInput(lang, (transcript) => {
+    setInput(transcript);
+    void send(transcript, lang);
+  });
 
   if (location.pathname === '/assistant') return null;
 
@@ -152,6 +186,11 @@ export function ChatBox() {
                     )}
                   >
                     {message.text}
+                    {message.role === 'user' && message.translation && (
+                      <span className="mt-1 block border-t border-white/15 pt-1 text-[9px] font-semibold leading-4 text-white/55">
+                        Translated: {message.translation}
+                      </span>
+                    )}
                   </div>
 
                   {message.chips && message.chips.length > 0 && (
@@ -220,7 +259,7 @@ export function ChatBox() {
                 <button
                   key={prompt}
                   type="button"
-                  onClick={() => send(prompt)}
+                  onClick={() => send(prompt, 'en')}
                   className="rounded-full border border-line bg-surface px-2.5 py-1.5 text-[9.5px] font-bold text-ink/60 transition hover:border-forest/25 hover:text-forest"
                 >
                   {prompt}
@@ -229,30 +268,68 @@ export function ChatBox() {
             </div>
           )}
 
-          <form
-            onSubmit={(event) => {
-              event.preventDefault();
-              send(input);
-            }}
-            className="flex items-center gap-2 border-t border-line bg-surface p-2.5"
-          >
-            <Sparkles size={15} className="ml-1 shrink-0 text-forest/50" />
-            <input
-              value={input}
-              onChange={(event) => setInput(event.target.value)}
-              placeholder="Ask for a listing, city or budget…"
-              className="min-w-0 flex-1 bg-transparent px-1 py-2 text-[11.5px] font-semibold outline-none placeholder:font-medium placeholder:text-muted/55"
-              aria-label="Message Trufynd assistant"
-            />
-            <button
-              type="submit"
-              disabled={!input.trim() || sending}
-              className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-forest text-white transition hover:bg-forest-deep disabled:opacity-40"
-              aria-label="Send message"
+          <div className="border-t border-line bg-surface">
+            {(voice.listening || voice.interim || voice.error) && (
+              <div className="px-3 pt-2">
+                {voice.error ? (
+                  <p className="text-[9px] font-bold leading-4 text-risk-deep">{voice.error}</p>
+                ) : (
+                  <p className="text-[9px] font-semibold leading-4 text-muted">
+                    <span className="inline-flex items-center gap-1 text-forest">
+                      <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-risk" />
+                      Listening in {lang === 'ur' ? 'Urdu' : 'English'}
+                    </span>
+                    {voice.interim ? ` · ${voice.interim}` : ' · speak now'}
+                  </p>
+                )}
+              </div>
+            )}
+            <form
+              onSubmit={(event) => {
+                event.preventDefault();
+                send(input, lang);
+              }}
+              className="flex items-center gap-1.5 p-2.5"
             >
-              <Send size={15} />
-            </button>
-          </form>
+              <button
+                type="button"
+                onClick={() => {
+                  voice.stop();
+                  setLang((value) => (value === 'en' ? 'ur' : 'en'));
+                }}
+                className="shrink-0 rounded-full border border-line px-2 py-1 text-[9px] font-extrabold text-muted transition hover:border-forest/25 hover:text-forest"
+                aria-label={lang === 'en' ? 'Switch voice input to Urdu' : 'Switch voice input to English'}
+              >
+                {lang === 'en' ? 'EN' : 'اردو'}
+              </button>
+              <input
+                value={input}
+                onChange={(event) => setInput(event.target.value)}
+                placeholder={lang === 'ur' ? 'اردو میں پوچھیں…' : 'Ask for a listing, city or budget…'}
+                className="min-w-0 flex-1 bg-transparent px-1 py-2 text-[11.5px] font-semibold outline-none placeholder:font-medium placeholder:text-muted/55"
+                aria-label="Message Trufynd assistant"
+              />
+              <button
+                type="button"
+                onClick={voice.start}
+                className={cn(
+                  'grid h-9 w-9 shrink-0 place-items-center rounded-full transition',
+                  voice.listening ? 'animate-pulse bg-risk text-white' : 'bg-mint-soft text-forest hover:bg-mint',
+                )}
+                aria-label={voice.listening ? 'Stop voice input' : 'Speak your search'}
+              >
+                <Mic size={15} />
+              </button>
+              <button
+                type="submit"
+                disabled={!input.trim() || sending}
+                className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-forest text-white transition hover:bg-forest-deep disabled:opacity-40"
+                aria-label="Send message"
+              >
+                <Send size={15} />
+              </button>
+            </form>
+          </div>
         </div>
       )}
     </>
