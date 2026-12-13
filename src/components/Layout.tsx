@@ -12,7 +12,7 @@ import { ErrorBoundary } from './ErrorBoundary';
 
 export function Layout() {
   const { pathname } = useLocation();
-  const authPage = pathname === '/login' || pathname === '/register';
+  const authPage = ['/login', '/register', '/verify', '/welcome'].includes(pathname);
 
   return (
     <div className="flex min-h-screen flex-col">
