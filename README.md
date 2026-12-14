@@ -34,6 +34,27 @@ cd trufynd-backend
 ./run-local.sh
 ```
 
+### Frontend-only setup (live API)
+
+If you only need to work on the UI, proxy the dev server to the live API instead of running Spring locally:
+
+```bash
+cp .env.example .env.local
+```
+
+Then set:
+
+```env
+VITE_API_BASE_URL=
+VITE_API_PROXY_TARGET=https://trufynd.me
+VITE_RECAPTCHA_SITE_KEY=
+```
+
+Run `npm run dev` and keep the dev server on **port 5173**. The backend allows
+`http://localhost:5173` for CORS. Sign in with the demo account below.
+
+This uses the production API, so avoid creating test data you do not want on production.
+
 ## Build
 
 ```bash
