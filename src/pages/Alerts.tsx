@@ -17,6 +17,8 @@ import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { EmptyState } from '../components/EmptyState';
 import { cn, timeAgo } from '../lib/format';
+import { safeImageUrl } from '../lib/url';
+import { fallbackPhoto } from '../lib/images';
 
 const KIND_META: Record<string, { icon: typeof Bell; bg: string; text: string; label: string }> = {
   price: { icon: TrendingDown, bg: 'bg-safe-soft', text: 'text-safe-deep', label: 'Price change' },
@@ -136,7 +138,9 @@ export function AlertsPage() {
       ) : (
         <div className="mt-7 space-y-2.5">
           {alerts.map((alert) => {
-            const meta = KIND_META[alert.kind] || KIND_META.system;
+            const meta = Object.prototype.hasOwnProperty.call(KIND_META, alert.kind)
+              ? KIND_META[alert.kind]
+              : KIND_META.system;
             const Icon = meta.icon;
             return (
               <div
@@ -152,11 +156,11 @@ export function AlertsPage() {
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <p className="text-[13px] font-extrabold">{alert.title}</p>
-                    <span className="rounded-full bg-surface/70 px-2 py-0.5 text-[8.5px] font-extrabold uppercase tracking-[0.1em] text-muted">{meta.label}</span>
+                    <span className="rounded-full bg-surface/70 px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-[0.1em] text-muted">{meta.label}</span>
                     {!alert.is_read && <span className="h-1.5 w-1.5 rounded-full bg-gold" />}
                   </div>
                   <p className="mt-1 text-[11.5px] leading-5 text-muted">{alert.message}</p>
-                  <div className="mt-2 flex flex-wrap items-center gap-3 text-[10px] font-bold text-muted/70">
+                  <div className="mt-2 flex flex-wrap items-center gap-3 text-[11px] font-bold text-muted">
                     <span>{timeAgo(alert.created_at)}</span>
                     {alert.listing && (
                       <Link to={`/listing/${alert.listing.uid}`} className="inline-flex items-center gap-1 font-extrabold text-forest hover:underline">
@@ -167,7 +171,7 @@ export function AlertsPage() {
                 </div>
                 {alert.listing && (
                   <Link to={`/listing/${alert.listing.uid}`} className="hidden shrink-0 sm:block">
-                    <img src={alert.listing.cover} alt="" className="h-16 w-24 rounded-xl object-cover" />
+                    <img src={safeImageUrl(alert.listing.cover) || fallbackPhoto()} alt="" className="h-16 w-24 rounded-xl object-cover" />
                   </Link>
                 )}
                 {!alert.is_read && (

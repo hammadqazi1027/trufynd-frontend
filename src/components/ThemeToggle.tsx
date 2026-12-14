@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Moon, Sun } from 'lucide-react';
 import { cn } from '../lib/format';
+import { writeString } from '../lib/storage';
 
 export function ThemeToggle({ className }: { className?: string }) {
   const [dark, setDark] = useState(() => {
@@ -10,7 +11,7 @@ export function ThemeToggle({ className }: { className?: string }) {
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', dark);
-    localStorage.setItem('tf_theme', dark ? 'dark' : 'light');
+    writeString('tf_theme', dark ? 'dark' : 'light');
   }, [dark]);
 
   return (

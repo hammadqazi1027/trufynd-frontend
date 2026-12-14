@@ -3,23 +3,22 @@ import { Link, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft,
   ArrowRight,
-  ChevronDown,
   LayoutGrid,
   ListFilter,
   Map as MapIcon,
-  Sparkles,
   X,
 } from 'lucide-react';
-import type { Listing, Meta, SearchResponse } from '../lib/types';
+import type { Meta, SearchResponse } from '../lib/types';
 import { api, queryString } from '../lib/api';
 import { useToast } from '../context/ToastContext';
 import { SearchBar } from '../components/SearchBar';
 import { FilterPanel } from '../components/FilterPanel';
-import { ListingCard } from '../components/ListingCard';
+import { SelectMenu } from '../components/SelectMenu';
+import { ListingCard, ListingRow } from '../components/ListingCard';
 import { ListingGridSkeleton } from '../components/Skeletons';
 import { EmptyState } from '../components/EmptyState';
 import { MapView } from '../components/MapView';
-import { cn, formatPKR } from '../lib/format';
+import { cn, formatPKR, sourceMeta } from '../lib/format';
 
 const SORTS = [
   { value: 'recommended', label: 'Recommended' },
@@ -36,6 +35,10 @@ const GROUP_LABELS: Record<string, string> = {
   commercial: 'Commercial',
   cars: 'Cars',
 };
+
+function groupLabel(value?: string): string {
+  return value && Object.prototype.hasOwnProperty.call(GROUP_LABELS, value) ? GROUP_LABELS[value] : 'listings';
+}
 
 export function SearchPage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -134,7 +137,6 @@ export function SearchPage() {
     if (!next.get('purpose')) next.set('purpose', 'for-sale');
     if (!next.get('sort')) next.set('sort', 'recommended');
     setSearchParams(next, { replace: true });
-    setFiltersOpen(false);
   };
 
   const reset = () => {
@@ -142,19 +144,19 @@ export function SearchPage() {
   };
 
   const activeChips: Array<{ key: string; label: string; clear: () => void }> = [];
-  if (filters.group) activeChips.push({ key: 'group', label: GROUP_LABELS[filters.group] || filters.group, clear: () => update({ group: undefined }) });
+  if (filters.group) activeChips.push({ key: 'group', label: groupLabel(filters.group), clear: () => update({ group: undefined }) });
   if (filters.city) activeChips.push({ key: 'city', label: filters.city, clear: () => update({ city: undefined }) });
   if (filters.beds) activeChips.push({ key: 'beds', label: `${filters.beds}+ beds`, clear: () => update({ beds: undefined }) });
   if (filters.maxPrice) activeChips.push({ key: 'price', label: `Under ${formatPKR(filters.maxPrice, { compact: true })}`, clear: () => update({ maxPrice: undefined }) });
   if (filters.minPrice) activeChips.push({ key: 'min', label: `Above ${formatPKR(filters.minPrice, { compact: true })}`, clear: () => update({ minPrice: undefined }) });
   if (filters.band) activeChips.push({ key: 'band', label: filters.band === 'safe' ? 'Safe only' : filters.band === 'high' ? 'High risk only' : 'Caution only', clear: () => update({ band: undefined }) });
-  if (filters.source) activeChips.push({ key: 'source', label: filters.source, clear: () => update({ source: undefined }) });
+  if (filters.source) activeChips.push({ key: 'source', label: sourceMeta(filters.source).label, clear: () => update({ source: undefined }) });
   if (filters.q) activeChips.push({ key: 'q', label: `“${filters.q}”`, clear: () => update({ q: undefined }) });
 
   const parsed = data?.parsed;
   const purposeLabel = filters.purpose === 'for-rent' ? 'for rent' : 'for sale';
-  const groupLabel = filters.group ? GROUP_LABELS[filters.group] || 'listings' : 'listings';
-  const heading = `${groupLabel} ${purposeLabel}${filters.city ? ` in ${filters.city}` : ''}`;
+  const groupText = filters.group ? groupLabel(filters.group) : 'listings';
+  const heading = `${groupText.charAt(0).toUpperCase()}${groupText.slice(1)} ${purposeLabel}${filters.city ? ` in ${filters.city}` : ''}`;
 
   const pageNumbers = useMemo(() => {
     const count = data?.pageCount || 1;
@@ -163,71 +165,96 @@ export function SearchPage() {
     return Array.from({ length: Math.min(5, count) }, (_, i) => start + i).filter((n) => n <= count);
   }, [data?.pageCount, filters.page]);
 
+  const resultsTotal = data?.total ?? 0;
+
   return (
     <>
       <section className="border-b border-line/70 bg-paper/70">
-        <div className="container-x py-4">
+        <div className="mx-auto w-full max-w-[1320px] px-5 py-3 sm:px-8">
           <SearchBar variant="compact" />
         </div>
       </section>
 
-      <div className="container-x py-7 sm:py-9">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <nav className="flex items-center gap-1.5 text-[10px] font-bold text-muted/70" aria-label="Breadcrumb">
-              <Link to="/" className="hover:text-forest">Home</Link>
+      <div className="mx-auto w-full max-w-[1320px] px-5 py-6 sm:px-8 sm:py-8">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+          <div className="min-w-0">
+            <nav className="flex items-center gap-1.5 text-[11px] font-bold text-muted" aria-label="Breadcrumb">
+              <Link to="/" className="transition hover:text-forest">Home</Link>
               <span>/</span>
               <span>Search</span>
             </nav>
-            <h1 className="display mt-2 text-3xl font-semibold capitalize leading-tight sm:text-[40px]">{heading}</h1>
-            <p className="mt-1 text-xs font-semibold text-muted">
-              {loading && !data ? 'Checking the index…' : `${(data?.total || 0).toLocaleString('en-PK')} listings checked across 3 marketplaces`}
+            <h1 className="display mt-2 text-[30px] font-semibold leading-tight tracking-[-0.03em] sm:text-[40px]">
+              {heading}
+            </h1>
+            <p className="mt-1.5 text-[12px] font-semibold text-muted">
+              {loading && !data
+                ? 'Checking the index…'
+                : `${resultsTotal.toLocaleString('en-PK')} listings checked across 3 marketplaces`}
             </p>
           </div>
 
-          <div className="flex items-center gap-2">
-            <div className="flex rounded-full border border-line bg-cream p-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="flex h-10 items-center border border-line bg-cream p-1">
               <button
                 type="button"
                 onClick={() => setView('list')}
-                className={cn('inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-extrabold transition', view === 'list' ? 'bg-forest text-white' : 'text-muted hover:text-ink')}
+                aria-pressed={view === 'list'}
+                aria-label="Grid view"
+                className={cn(
+                  'inline-flex h-8 items-center gap-1.5 px-2.5 text-[11px] font-extrabold transition sm:px-3',
+                  view === 'list' ? 'bg-forest text-white' : 'text-muted hover:text-ink',
+                )}
               >
-                <LayoutGrid size={13} /> Grid
+                <LayoutGrid size={13} /> <span className="hidden sm:inline">Grid</span>
               </button>
               <button
                 type="button"
+                id="search-view-map"
                 onClick={() => setView('map')}
-                className={cn('inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-extrabold transition', view === 'map' ? 'bg-forest text-white' : 'text-muted hover:text-ink')}
+                aria-pressed={view === 'map'}
+                aria-label="Map view"
+                className={cn(
+                  'inline-flex h-8 items-center gap-1.5 px-2.5 text-[11px] font-extrabold transition sm:px-3',
+                  view === 'map' ? 'bg-forest text-white' : 'text-muted hover:text-ink',
+                )}
               >
-                <MapIcon size={13} /> Map
+                <MapIcon size={13} /> <span className="hidden sm:inline">Map</span>
               </button>
             </div>
-            <div className="relative hidden sm:block">
-              <select
+
+            <div className="min-w-0 flex-1 sm:w-[186px] sm:flex-none">
+              <SelectMenu
                 value={filters.sort}
-                onChange={(event) => update({ sort: event.target.value })}
-                className="appearance-none rounded-full border border-line bg-cream py-2.5 pl-3.5 pr-8 text-[11px] font-extrabold text-ink"
-                aria-label="Sort results"
-              >
-                {SORTS.map((sort) => (
-                  <option key={sort.value} value={sort.value}>{sort.label}</option>
-                ))}
-              </select>
-              <ChevronDown size={13} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted" />
+                onChange={(value) => update({ sort: value })}
+                options={SORTS}
+                ariaLabel="Sort results"
+                triggerClassName="h-10 gap-2 border border-line bg-cream px-3.5 text-[11.5px] font-semibold text-ink hover:border-forest/25"
+              />
             </div>
-            <button type="button" onClick={() => setFiltersOpen(true)} className="btn-outline btn-sm lg:hidden">
-              <ListFilter size={14} /> Filters {activeChips.length > 0 && <span className="rounded-full bg-forest px-1.5 text-[9px] text-white">{activeChips.length}</span>}
+
+            <button
+              type="button"
+              id="search-filters-button"
+              onClick={() => setFiltersOpen(true)}
+              className="inline-flex h-10 items-center gap-1.5 border border-line bg-cream px-3.5 text-[11px] font-extrabold text-ink transition hover:border-forest/25 lg:hidden"
+            >
+              <ListFilter size={14} /> Filters
+              {activeChips.length > 0 && (
+                <span className="bg-forest px-1.5 py-0.5 text-[11px] leading-none text-white">{activeChips.length}</span>
+              )}
             </button>
           </div>
         </div>
 
         {parsed && parsed.chips?.length > 0 && (
-          <div className="mt-4 flex flex-wrap items-center gap-2 rounded-2xl border border-forest/10 bg-mint-soft px-4 py-3">
-            <span className="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-forest">
-              <Sparkles size={12} className="text-gold" /> Read from your sentence
+          <div className="mt-4 flex flex-wrap items-center gap-2 border-l-2 border-gold bg-mint-soft px-4 py-3">
+            <span className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-forest">
+              Read from your sentence
             </span>
             {parsed.chips.map((chip, index) => (
-              <span key={`${chip.key}-${index}`} className="chip border-forest/15 bg-cream/70 text-forest">{chip.label}</span>
+              <span key={`${chip.key}-${index}`} className="chip border-forest/15 bg-cream/70 text-forest">
+                {chip.label}
+              </span>
             ))}
           </div>
         )}
@@ -235,19 +262,28 @@ export function SearchPage() {
         {activeChips.length > 0 && (
           <div className="mt-3 flex flex-wrap items-center gap-2">
             {activeChips.map((chip) => (
-              <button key={chip.key} type="button" onClick={chip.clear} className="chip hover:border-risk/30 hover:bg-risk-soft hover:text-risk-deep">
+              <button
+                key={chip.key}
+                type="button"
+                onClick={chip.clear}
+                className="chip bg-cream transition hover:border-risk/30 hover:bg-risk-soft hover:text-risk-deep"
+              >
                 {chip.label} <X size={11} />
               </button>
             ))}
-            <button type="button" onClick={reset} className="text-[10px] font-extrabold text-muted underline decoration-line underline-offset-4 hover:text-ink">
+            <button
+              type="button"
+              onClick={reset}
+              className="text-[11px] font-extrabold text-muted underline decoration-line underline-offset-4 transition hover:text-ink"
+            >
               Clear all
             </button>
           </div>
         )}
 
-        <div className="mt-6 grid gap-6 lg:grid-cols-[268px_1fr]">
+        <div className="mt-6 grid gap-6 lg:grid-cols-[264px_minmax(0,1fr)]">
           <aside className="hidden lg:block">
-            <div className="sticky top-[88px] max-h-[calc(100vh-104px)] overflow-hidden rounded-[1.5rem] border border-line bg-cream shadow-soft">
+            <div className="sticky top-[84px] max-h-[calc(100vh-100px)] overflow-hidden border border-line bg-cream shadow-soft">
               <FilterPanel
                 filters={filters}
                 onChange={(patch) => update(patch)}
@@ -258,26 +294,32 @@ export function SearchPage() {
             </div>
           </aside>
 
-          <div>
+          <div className="min-w-0">
             {view === 'list' ? (
               <>
                 {loading && !data ? (
                   <ListingGridSkeleton count={6} />
                 ) : data && data.items.length > 0 ? (
                   <>
-                    <div className={cn('grid gap-5 sm:grid-cols-2', 'xl:grid-cols-3')}>
+                    <div
+                      aria-busy={loading}
+                      className={cn(
+                        'grid gap-5 sm:grid-cols-2 xl:grid-cols-3',
+                        loading && 'pointer-events-none opacity-60 transition-opacity',
+                      )}
+                    >
                       {data.items.map((listing, index) => (
                         <ListingCard key={listing.uid} listing={listing} priority={index < 4} />
                       ))}
                     </div>
 
                     {data.pageCount > 1 && (
-                      <nav className="mt-8 flex items-center justify-center gap-1.5" aria-label="Pagination">
+                      <nav className="mt-8 flex flex-wrap items-center justify-center gap-1.5" aria-label="Pagination">
                         <button
                           type="button"
                           disabled={(filters.page || 1) <= 1}
                           onClick={() => update({ page: Math.max(1, (filters.page || 1) - 1) })}
-                          className="grid h-9 w-9 place-items-center rounded-full border border-line bg-cream text-muted transition hover:border-forest/25 hover:text-forest disabled:opacity-40"
+                          className="grid h-9 w-9 place-items-center border border-line bg-cream text-muted transition hover:border-forest/25 hover:text-forest disabled:opacity-40"
                           aria-label="Previous page"
                         >
                           <ArrowLeft size={14} />
@@ -287,9 +329,12 @@ export function SearchPage() {
                             key={page}
                             type="button"
                             onClick={() => update({ page })}
+                            aria-current={page === filters.page ? 'page' : undefined}
                             className={cn(
-                              'h-9 min-w-9 rounded-full px-3 text-[11px] font-extrabold transition',
-                              page === filters.page ? 'bg-forest text-white' : 'border border-line bg-cream text-muted hover:border-forest/25 hover:text-forest',
+                              'h-9 min-w-9 border px-3 text-[11px] font-extrabold transition',
+                              page === filters.page
+                                ? 'border-forest bg-forest text-white'
+                                : 'border-line bg-cream text-muted hover:border-forest/25 hover:text-forest',
                             )}
                           >
                             {page}
@@ -299,11 +344,14 @@ export function SearchPage() {
                           type="button"
                           disabled={(filters.page || 1) >= (data.pageCount || 1)}
                           onClick={() => update({ page: Math.min(data.pageCount, (filters.page || 1) + 1) })}
-                          className="grid h-9 w-9 place-items-center rounded-full border border-line bg-cream text-muted transition hover:border-forest/25 hover:text-forest disabled:opacity-40"
+                          className="grid h-9 w-9 place-items-center border border-line bg-cream text-muted transition hover:border-forest/25 hover:text-forest disabled:opacity-40"
                           aria-label="Next page"
                         >
                           <ArrowRight size={14} />
                         </button>
+                        <span className="w-full text-center text-[11px] font-semibold text-muted sm:hidden">
+                          Page {filters.page} of {data.pageCount}
+                        </span>
                       </nav>
                     )}
                   </>
@@ -317,20 +365,20 @@ export function SearchPage() {
               </>
             ) : (
               <div className="grid gap-4 lg:grid-cols-[0.9fr_1.1fr]">
-                <div className="max-h-[76vh] space-y-4 overflow-y-auto pr-1 scrollbar-none">
+                <div className="max-h-[76vh] space-y-3 overflow-y-auto pr-1 scrollbar-none">
                   {data?.items?.length ? (
-                    data.items.map((listing) => <ListingCard key={listing.uid} listing={listing} />)
+                    data.items.map((listing) => <ListingRow key={listing.uid} listing={listing} />)
                   ) : (
-                    <div className="skeleton h-96 rounded-3xl" />
+                    <div className="skeleton h-96" />
                   )}
                 </div>
-                <div className="sticky top-[88px] h-[76vh]">
+                <div className="sticky top-[84px] h-[60vh] min-h-[380px] lg:h-[76vh]">
                   <MapView listings={data?.items || []} className="h-full" />
                 </div>
               </div>
             )}
 
-            <p className="mt-6 text-center text-[10px] font-semibold text-muted/60">
+            <p className="mt-6 text-center text-[11px] font-semibold text-muted">
               Prices come from the source marketplaces and may change. Always confirm on the original ad.
             </p>
           </div>
@@ -339,16 +387,28 @@ export function SearchPage() {
 
       {filtersOpen && (
         <div className="fixed inset-0 z-[70] lg:hidden">
-          <button type="button" className="absolute inset-0 bg-forest-deep/45 backdrop-blur-sm" onClick={() => setFiltersOpen(false)} aria-label="Close filters" />
-          <div className="absolute inset-y-0 right-0 w-[92%] max-w-sm bg-cream shadow-lift">
-            <FilterPanel
-              filters={filters}
-              onChange={(patch) => update(patch)}
-              onReset={reset}
-              meta={meta}
-              onClose={() => setFiltersOpen(false)}
-              activeCount={activeChips.length}
-            />
+          <button
+            type="button"
+            className="absolute inset-0 bg-forest-deep/45 backdrop-blur-sm"
+            onClick={() => setFiltersOpen(false)}
+            aria-label="Close filters"
+          />
+          <div className="absolute bottom-2 right-2 top-2 flex w-[92%] max-w-sm flex-col overflow-hidden border border-line bg-cream shadow-lift">
+            <div className="min-h-0 flex-1 overflow-hidden">
+              <FilterPanel
+                filters={filters}
+                onChange={(patch) => update(patch)}
+                onReset={reset}
+                meta={meta}
+                onClose={() => setFiltersOpen(false)}
+                activeCount={activeChips.length}
+              />
+            </div>
+            <div className="border-t border-line p-4">
+              <button type="button" onClick={() => setFiltersOpen(false)} className="btn-primary w-full">
+                Show {resultsTotal.toLocaleString('en-PK')} listing{resultsTotal === 1 ? '' : 's'}
+              </button>
+            </div>
           </div>
         </div>
       )}

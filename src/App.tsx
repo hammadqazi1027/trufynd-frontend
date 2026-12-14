@@ -16,6 +16,7 @@ import { AffiliatePage } from './pages/Affiliate';
 import { WelcomePage } from './pages/Welcome';
 import { ReportsPage } from './pages/Reports';
 import { NotFoundPage } from './pages/NotFound';
+import { ErrorBoundary } from './components/ErrorBoundary';
 
 export default function App() {
   return (
@@ -23,7 +24,14 @@ export default function App() {
       <AuthProvider>
         <ToastProvider>
           <Routes>
-            <Route path="/assistant" element={<AssistantPage />} />
+            <Route
+              path="/assistant"
+              element={
+                <ErrorBoundary>
+                  <AssistantPage />
+                </ErrorBoundary>
+              }
+            />
             <Route element={<Layout />}>
               <Route path="/" element={<HomePage />} />
               <Route path="/search" element={<SearchPage />} />

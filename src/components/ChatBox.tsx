@@ -8,6 +8,7 @@ import { BandBadge } from './BandBadge';
 import { fallbackPhoto } from '../lib/images';
 import { useVoiceInput } from '../lib/voice';
 import { translateToEnglish } from '../lib/translate';
+import { safeImageUrl } from '../lib/url';
 import { chatIntentReply } from '../lib/chatIntent';
 
 interface Message {
@@ -60,10 +61,7 @@ export function ChatBox() {
     const intentReply = chatIntentReply(original);
     if (intentReply) {
       await new Promise((resolve) => window.setTimeout(resolve, 250));
-      setMessages((prev) => [
-        ...prev,
-        { id: nextId + 1, role: 'assistant', text: intentReply },
-      ]);
+      setMessages((prev) => [...prev, { id: nextId + 1, role: 'assistant', text: intentReply }]);
       setNextId((id) => id + 2);
       setSending(false);
       return;
@@ -167,14 +165,14 @@ export function ChatBox() {
               </span>
               <div>
                 <p className="text-[12px] font-extrabold">Trufynd Assistant</p>
-                <p className="text-[9px] font-semibold text-white/55">Conversational search · not a live agent</p>
+                <p className="text-[11px] font-semibold text-white/55">Conversational search · not a live agent</p>
               </div>
             </div>
             <div className="flex items-center gap-2">
               <Link
                 to="/assistant"
                 onClick={() => setOpen(false)}
-                className="hidden rounded-full bg-surface/10 px-2.5 py-1.5 text-[9px] font-extrabold text-white/75 hover:bg-surface/20 sm:inline-block"
+                className="hidden rounded-full bg-surface/10 px-2.5 py-1.5 text-[11px] font-extrabold text-white/75 hover:bg-surface/20 sm:inline-block"
               >
                 Full page
               </Link>
@@ -203,7 +201,7 @@ export function ChatBox() {
                   >
                     {message.text}
                     {message.role === 'user' && message.translation && (
-                      <span className="mt-1 block border-t border-white/15 pt-1 text-[9px] font-semibold leading-4 text-white/55">
+                      <span className="mt-1 block border-t border-white/15 pt-1 text-[11px] font-semibold leading-4 text-white/55">
                         Translated: {message.translation}
                       </span>
                     )}
@@ -212,7 +210,7 @@ export function ChatBox() {
                   {message.chips && message.chips.length > 0 && (
                     <div className="mt-1.5 flex flex-wrap gap-1">
                       {message.chips.map((chip, index) => (
-                        <span key={`${chip.key}-${index}`} className="rounded-full bg-mint-soft px-2 py-1 text-[9px] font-bold text-forest">
+                        <span key={`${chip.key}-${index}`} className="rounded-full bg-mint-soft px-2 py-1 text-[11px] font-bold text-forest">
                           {chip.label}
                         </span>
                       ))}
@@ -229,14 +227,14 @@ export function ChatBox() {
                           className="flex items-center gap-2 rounded-xl border border-line bg-surface p-1.5 transition hover:border-forest/25 hover:shadow-soft"
                         >
                           <img
-                            src={item.cover}
+                            src={safeImageUrl(item.cover) || fallbackPhoto(item.group)}
                             alt=""
                             className="h-12 w-14 shrink-0 rounded-lg object-cover"
                             onError={(event) => { event.currentTarget.src = fallbackPhoto(item.group); }}
                           />
                           <span className="min-w-0 flex-1">
-                            <span className="block truncate text-[10.5px] font-extrabold text-ink">{item.title}</span>
-                            <span className="mt-0.5 block text-[10px] font-bold text-forest">{formatPKR(item.price, { purpose: item.purpose })}</span>
+                            <span className="block truncate text-[11px] font-extrabold text-ink">{item.title}</span>
+                            <span className="mt-0.5 block text-[11px] font-bold text-forest">{formatPKR(item.price, { purpose: item.purpose })}</span>
                           </span>
                           <BandBadge band={item.band} score={item.score} size="xs" />
                         </Link>
@@ -247,7 +245,7 @@ export function ChatBox() {
                           setOpen(false);
                           navigate(`/search?q=${encodeURIComponent(message.query || '')}`);
                         }}
-                        className="inline-flex items-center gap-1 pt-1 text-[10px] font-extrabold text-forest hover:underline"
+                        className="inline-flex items-center gap-1 pt-1 text-[11px] font-extrabold text-forest hover:underline"
                       >
                         Open all results <ArrowRight size={11} />
                       </button>
@@ -276,7 +274,7 @@ export function ChatBox() {
                   key={prompt}
                   type="button"
                   onClick={() => send(prompt, 'en')}
-                  className="rounded-full border border-line bg-surface px-2.5 py-1.5 text-[9.5px] font-bold text-ink/60 transition hover:border-forest/25 hover:text-forest"
+                  className="rounded-full border border-line bg-surface px-2.5 py-1.5 text-[11px] font-bold text-ink/60 transition hover:border-forest/25 hover:text-forest"
                 >
                   {prompt}
                 </button>
@@ -288,9 +286,9 @@ export function ChatBox() {
             {(voice.listening || voice.interim || voice.error) && (
               <div className="px-3 pt-2">
                 {voice.error ? (
-                  <p className="text-[9px] font-bold leading-4 text-risk-deep">{voice.error}</p>
+                  <p className="text-[11px] font-bold leading-4 text-risk-deep">{voice.error}</p>
                 ) : (
-                  <p className="text-[9px] font-semibold leading-4 text-muted">
+                  <p className="text-[11px] font-semibold leading-4 text-muted">
                     <span className="inline-flex items-center gap-1 text-forest">
                       <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-risk" />
                       Listening in {lang === 'ur' ? 'Urdu' : 'English'}
@@ -313,7 +311,7 @@ export function ChatBox() {
                   voice.stop();
                   setLang((value) => (value === 'en' ? 'ur' : 'en'));
                 }}
-                className="shrink-0 rounded-full border border-line px-2 py-1 text-[9px] font-extrabold text-muted transition hover:border-forest/25 hover:text-forest"
+                className="shrink-0 rounded-full border border-line px-2 py-1 text-[11px] font-extrabold text-muted transition hover:border-forest/25 hover:text-forest"
                 aria-label={lang === 'en' ? 'Switch voice input to Urdu' : 'Switch voice input to English'}
               >
                 {lang === 'en' ? 'EN' : 'اردو'}
@@ -321,6 +319,7 @@ export function ChatBox() {
               <input
                 value={input}
                 onChange={(event) => setInput(event.target.value)}
+                maxLength={300}
                 placeholder={lang === 'ur' ? 'اردو میں پوچھیں…' : 'Ask for a listing, city or budget…'}
                 className="min-w-0 flex-1 bg-transparent px-1 py-2 text-[11.5px] font-semibold outline-none placeholder:font-medium placeholder:text-muted/55"
                 aria-label="Message Trufynd assistant"

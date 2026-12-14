@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { ArrowRight, Bell, Bookmark, Check, Flag, Trash2, TrendingDown, TrendingUp } from 'lucide-react';
+import { ArrowRight, Bell, Check, Flag, Trash2, TrendingDown, TrendingUp } from 'lucide-react';
 import type { Listing } from '../lib/types';
 import { api } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
 import { ListingCard } from '../components/ListingCard';
 import { EmptyState } from '../components/EmptyState';
 import { ListingGridSkeleton } from '../components/Skeletons';
-import { formatPKR } from '../lib/format';
+import { cn, formatPKR } from '../lib/format';
 import { useToast } from '../context/ToastContext';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 
@@ -49,9 +49,11 @@ export function WatchlistPage() {
 
   if (authLoading || (user && loading)) {
     return (
-      <div className="container-x py-10">
-        <div className="skeleton h-10 w-64" />
-        <div className="mt-6">
+      <div className="mx-auto w-full max-w-[1320px] px-5 py-6 sm:px-8 sm:py-8">
+        <div className="skeleton h-4 w-32" />
+        <div className="skeleton mt-3 h-10 w-64" />
+        <div className="skeleton mt-6 h-24 w-full sm:max-w-xl" />
+        <div className="mt-7">
           <ListingGridSkeleton count={3} />
         </div>
       </div>
@@ -60,7 +62,7 @@ export function WatchlistPage() {
 
   if (!user) {
     return (
-      <div className="container-x py-16">
+      <div className="mx-auto w-full max-w-[1320px] px-5 py-12 sm:px-8 sm:py-16">
         <EmptyState
           icon="saved"
           title="Sign in to build your watchlist"
@@ -80,14 +82,14 @@ export function WatchlistPage() {
   const drops = items.filter((item) => (item.priceChange?.amount || 0) < 0);
 
   return (
-    <div className="container-x py-8 sm:py-10">
+    <div className="mx-auto w-full max-w-[1320px] px-5 py-6 sm:px-8 sm:py-8">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <span className="eyebrow">
-            <Bookmark size={12} /> Saved by you
-          </span>
-          <h1 className="display mt-2 text-4xl font-semibold leading-none sm:text-[46px]">Your watchlist</h1>
-          <p className="mt-2 max-w-lg text-sm leading-6 text-muted">
+          <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-muted">Saved by you</p>
+          <h1 className="display mt-2 text-[32px] font-semibold leading-[1.1] tracking-[-0.03em] sm:text-[42px]">
+            Your watchlist
+          </h1>
+          <p className="mt-2 max-w-lg text-[13px] leading-6 text-muted">
             We check these listings whenever the source updates. Price changes, new reports and band changes show up
             in your alerts.
           </p>
@@ -98,18 +100,18 @@ export function WatchlistPage() {
         </div>
       </div>
 
-      <div className="mt-6 grid grid-cols-3 gap-2 sm:max-w-xl sm:gap-3">
-        <div className="rounded-2xl border border-line bg-cream p-4">
-          <p className="text-[9px] font-extrabold uppercase tracking-[0.12em] text-muted">Saved</p>
-          <p className="display mt-1 text-2xl font-semibold">{items.length}</p>
+      <div className="mt-6 grid grid-cols-3 gap-px border border-line bg-line sm:max-w-xl">
+        <div className="bg-cream p-3 sm:p-4">
+          <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-muted">Saved</p>
+          <p className="display mt-1.5 text-[26px] font-semibold leading-none sm:text-[30px]">{items.length}</p>
         </div>
-        <div className="rounded-2xl border border-line bg-cream p-4">
-          <p className="text-[9px] font-extrabold uppercase tracking-[0.12em] text-muted">Changed</p>
-          <p className="display mt-1 text-2xl font-semibold">{changed.length}</p>
+        <div className="bg-cream p-3 sm:p-4">
+          <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-muted">Changed</p>
+          <p className="display mt-1.5 text-[26px] font-semibold leading-none sm:text-[30px]">{changed.length}</p>
         </div>
-        <div className="rounded-2xl border border-line bg-cream p-4">
-          <p className="text-[9px] font-extrabold uppercase tracking-[0.12em] text-muted">Price drops</p>
-          <p className="display mt-1 text-2xl font-semibold text-safe-deep">{drops.length}</p>
+        <div className="bg-cream p-3 sm:p-4">
+          <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-muted">Price drops</p>
+          <p className="display mt-1.5 text-[26px] font-semibold leading-none text-safe-deep sm:text-[30px]">{drops.length}</p>
         </div>
       </div>
 
@@ -128,30 +130,47 @@ export function WatchlistPage() {
             <div key={listing.uid} className="relative">
               <button
                 type="button"
-                onClick={() => setSelected((prev) => {
-                  const next = new Set(prev);
-                  if (next.has(listing.uid)) next.delete(listing.uid); else next.add(listing.uid);
-                  return next;
-                })}
-                className={`absolute right-14 top-3 z-20 grid h-7 w-7 place-items-center rounded-full border shadow-soft transition ${selected.has(listing.uid) ? 'border-forest bg-forest text-white' : 'border-white/70 bg-surface/90 text-transparent hover:text-ink/40'}`}
+                onClick={() =>
+                  setSelected((prev) => {
+                    const next = new Set(prev);
+                    if (next.has(listing.uid)) next.delete(listing.uid);
+                    else next.add(listing.uid);
+                    return next;
+                  })
+                }
+                className={cn(
+                  'absolute right-14 top-3 z-20 grid h-8 w-8 place-items-center border shadow-soft transition',
+                  selected.has(listing.uid)
+                    ? 'border-forest bg-forest text-white'
+                    : 'border-line bg-cream/95 text-transparent hover:text-ink/50',
+                )}
                 aria-label={selected.has(listing.uid) ? 'Deselect listing' : 'Select listing'}
                 aria-pressed={selected.has(listing.uid)}
               >
-                <Check size={13} strokeWidth={3} />
+                <Check size={14} strokeWidth={3} />
               </button>
+
               {listing.priceChange && (
                 <div
-                  className={`mb-2 flex items-center justify-between rounded-xl px-3 py-2 text-[10px] font-extrabold ${
-                    listing.priceChange.amount < 0 ? 'bg-safe-soft text-safe-deep' : 'bg-caution-soft text-caution-deep'
-                  }`}
+                  className={cn(
+                    'mb-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border px-3 py-2 text-[11px] font-semibold',
+                    listing.priceChange.amount < 0
+                      ? 'border-safe/20 bg-safe-soft text-safe-deep'
+                      : 'border-caution/20 bg-caution-soft text-caution-deep',
+                  )}
                 >
                   <span className="inline-flex items-center gap-1.5">
                     {listing.priceChange.amount < 0 ? <TrendingDown size={12} /> : <TrendingUp size={12} />}
-                    {listing.priceChange.amount < 0 ? 'Price dropped' : 'Price increased'} {Math.abs(listing.priceChange.percent)}%
+                    {listing.priceChange.amount < 0 ? 'Price dropped' : 'Price increased'}{' '}
+                    {Math.abs(listing.priceChange.percent)}%
                   </span>
-                  <span>{formatPKR(listing.priceChange.from, { compact: true })} → {formatPKR(listing.priceChange.to, { compact: true })}</span>
+                  <span className="tabular-nums">
+                    {formatPKR(listing.priceChange.from, { compact: true })} →{' '}
+                    {formatPKR(listing.priceChange.to, { compact: true })}
+                  </span>
                 </div>
               )}
+
               <ListingCard listing={{ ...listing, saved: true }} />
             </div>
           ))}
@@ -159,11 +178,23 @@ export function WatchlistPage() {
       )}
 
       {selected.size > 0 && (
-        <div className="fixed inset-x-3 bottom-3 z-[70] mx-auto flex max-w-md items-center gap-3 rounded-2xl border border-line bg-cream px-3 py-2.5 shadow-lift sm:bottom-6">
-          <span className="grid h-7 w-7 place-items-center rounded-full bg-forest text-[10px] font-black text-white">{selected.size}</span>
-          <p className="flex-1 text-[11px] font-extrabold">selected</p>
-          <button type="button" onClick={() => setSelected(new Set())} className="text-[10px] font-bold text-muted hover:text-ink">Clear</button>
-          <button type="button" onClick={() => setConfirmOpen(true)} className="btn bg-risk px-3 py-2 text-[10px] text-white hover:bg-risk-deep">
+        <div className="fixed inset-x-3 bottom-3 z-[70] mx-auto flex max-w-md items-center gap-3 border border-line bg-cream px-3 py-2.5 shadow-lift sm:bottom-6">
+          <span className="grid h-7 w-7 place-items-center bg-forest text-[11px] font-bold text-white">
+            {selected.size}
+          </span>
+          <p className="flex-1 text-[11px] font-semibold">selected</p>
+          <button
+            type="button"
+            onClick={() => setSelected(new Set())}
+            className="text-[11px] font-semibold text-muted hover:text-ink"
+          >
+            Clear
+          </button>
+          <button
+            type="button"
+            onClick={() => setConfirmOpen(true)}
+            className="btn bg-risk px-3 py-2 text-[11px] text-white hover:bg-risk-deep"
+          >
             <Trash2 size={12} /> Remove
           </button>
         </div>

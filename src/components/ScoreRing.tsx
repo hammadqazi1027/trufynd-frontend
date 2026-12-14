@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { Band } from '../lib/types';
-import { BAND_META, cn } from '../lib/format';
+import { bandMeta, cn } from '../lib/format';
 
 export function ScoreRing({
   score,
@@ -18,7 +18,8 @@ export function ScoreRing({
   dark?: boolean;
 }) {
   const [animated, setAnimated] = useState(0);
-  const color = dark ? '#FFFFFF' : BAND_META[band].hex;
+  const meta = bandMeta(band);
+  const color = dark ? '#FFFFFF' : meta.hex;
   const radius = (size - stroke) / 2;
   const circumference = 2 * Math.PI * radius;
   const offset = circumference - (Math.min(100, Math.max(0, animated)) / 100) * circumference;
@@ -33,7 +34,7 @@ export function ScoreRing({
       className="relative inline-grid place-items-center"
       style={{ width: size, height: size }}
       role="img"
-      aria-label={`Trust score ${score} out of 100, ${BAND_META[band].label}`}
+      aria-label={`Trust score ${score} out of 100, ${meta.label}`}
     >
       <svg width={size} height={size} className="-rotate-90 score-ring" aria-hidden="true">
         <circle
@@ -68,7 +69,7 @@ export function ScoreRing({
         </span>
         {showMax && (
           <span
-            className={cn('mt-0.5 text-[9px] font-bold uppercase tracking-[0.16em]', dark ? 'text-white/50' : 'text-muted/70')}
+            className={cn('mt-0.5 text-[11px] font-bold uppercase tracking-[0.16em]', dark ? 'text-white/70' : 'text-muted')}
           >
             / 100
           </span>

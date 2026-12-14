@@ -4,6 +4,8 @@ import L from 'leaflet';
 import { Link } from 'react-router-dom';
 import type { Listing } from '../lib/types';
 import { formatPriceShort } from '../lib/format';
+import { safeImageUrl } from '../lib/url';
+import { fallbackPhoto } from '../lib/images';
 
 function FitBounds({ listings }: { listings: Listing[] }) {
   const map = useMap();
@@ -21,10 +23,18 @@ function FitBounds({ listings }: { listings: Listing[] }) {
   return null;
 }
 
+const SAFE_BANDS = new Set(['safe', 'caution', 'high']);
+
 function priceIcon(listing: Listing) {
+  // Build the pin as a DOM node and set text through textContent. Leaflet's
+  // `html` option bypasses React escaping, so never interpolate API strings.
+  const band = SAFE_BANDS.has(listing.band) ? listing.band : 'high';
+  const pin = document.createElement('span');
+  pin.className = `tf-price-pin is-${band}`;
+  pin.textContent = formatPriceShort(listing.price);
   return L.divIcon({
     className: 'tf-price-marker',
-    html: `<span class="tf-price-pin is-${listing.band}">${formatPriceShort(listing.price)}</span>`,
+    html: pin,
     iconSize: [80, 28],
     iconAnchor: [40, 28],
     popupAnchor: [0, -26],
@@ -61,7 +71,7 @@ export function MapView({ listings, className = '' }: { listings: Listing[]; cla
           <Marker key={listing.uid} position={[Number(listing.lat), Number(listing.lng)]} icon={priceIcon(listing)}>
             <Popup>
               <div className="w-56">
-                <img src={listing.cover} alt="" className="h-24 w-full rounded-lg object-cover" />
+                <img src={safeImageUrl(listing.cover) || fallbackPhoto(listing.group)} alt="" className="h-24 w-full rounded-lg object-cover" />
                 <p className="mt-2 text-[13px] font-extrabold leading-tight text-ink">{listing.title}</p>
                 <p className="mt-1 text-[12px] font-bold text-forest">{formatPriceShort(listing.price)}</p>
                 <Link to={`/listing/${listing.uid}`} className="mt-2 inline-block text-[11px] font-extrabold text-gold-deep underline">

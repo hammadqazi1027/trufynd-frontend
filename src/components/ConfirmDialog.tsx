@@ -41,7 +41,7 @@ export function ConfirmDialog({
             <AlertTriangle size={18} />
           </span>
           <div>
-            <h2 id="confirm-title" className="text-sm font-extrabold">{title}</h2>
+            <h2 id="confirm-title" className="text-sm font-semibold">{title}</h2>
             <p className="mt-1.5 text-[11.5px] leading-5 text-muted">{description}</p>
           </div>
           <button type="button" onClick={onCancel} className="ml-auto rounded-full p-1 text-muted hover:bg-paper" aria-label="Close">

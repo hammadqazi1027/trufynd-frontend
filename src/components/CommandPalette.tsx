@@ -18,6 +18,7 @@ import {
   UserRoundCheck,
 } from 'lucide-react';
 import { cn } from '../lib/format';
+import { writeString } from '../lib/storage';
 
 interface Action {
   id: string;
@@ -46,7 +47,7 @@ export function CommandPalette() {
       { id: 'trust', label: 'How trust works', hint: 'The five checks and bands', icon: ShieldCheck, keywords: 'trust score report guide', run: go('/trust') },
       { id: 'watchlist', label: 'Watchlist', hint: 'Saved listings and alerts', icon: Bookmark, keywords: 'saved watchlist', run: go('/watchlist') },
       { id: 'alerts', label: 'Alerts', hint: 'Price and report updates', icon: Bell, keywords: 'alerts notifications', run: go('/alerts') },
-      { id: 'verify', label: 'Verify Gmail', hint: 'Seller verification', icon: UserRoundCheck, keywords: 'verify email gmail seller', run: go('/verify') },
+      { id: 'verify', label: 'Verify Gmail', hint: 'Account email verification', icon: UserRoundCheck, keywords: 'verify email gmail account', run: go('/verify') },
       { id: 'referral', label: 'Referral program', hint: 'Invite a friend', icon: Gift, keywords: 'referral invite friend', run: go('/referral') },
       { id: 'affiliate', label: 'Affiliate program', hint: 'Earn for qualified traffic', icon: Handshake, keywords: 'affiliate partner earn', run: go('/affiliate') },
       { id: 'welcome', label: 'Update my preferences', hint: 'City, budget and categories', icon: LayoutDashboard, keywords: 'onboarding preferences', run: go('/welcome') },
@@ -60,7 +61,7 @@ export function CommandPalette() {
         run: () => {
           const dark = !document.documentElement.classList.contains('dark');
           document.documentElement.classList.toggle('dark', dark);
-          localStorage.setItem('tf_theme', dark ? 'dark' : 'light');
+          writeString('tf_theme', dark ? 'dark' : 'light');
           setOpen(false);
         },
       },
@@ -148,7 +149,7 @@ export function CommandPalette() {
             className="w-full bg-transparent py-4 text-[13px] font-semibold outline-none placeholder:font-medium placeholder:text-muted/60"
             aria-label="Command palette search"
           />
-          <span className="hidden rounded border border-line px-1.5 py-0.5 text-[9px] font-bold text-muted sm:block">ESC</span>
+          <span className="hidden rounded border border-line px-1.5 py-0.5 text-[11px] font-bold text-muted sm:block">ESC</span>
         </div>
 
         <div className="max-h-[52vh] overflow-y-auto p-2">
@@ -170,9 +171,9 @@ export function CommandPalette() {
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-[11.5px] font-extrabold">{action.label}</span>
-                  {action.hint && <span className="block text-[9.5px] text-muted">{action.hint}</span>}
+                  {action.hint && <span className="block text-[11px] text-muted">{action.hint}</span>}
                 </span>
-                {i === index && <span className="text-[9px] font-bold text-muted">↵</span>}
+                {i === index && <span className="text-[11px] font-bold text-muted">↵</span>}
               </button>
             );
           })}
@@ -188,7 +189,7 @@ export function CommandPalette() {
           )}
         </div>
 
-        <div className="flex items-center gap-3 border-t border-line px-4 py-2.5 text-[9px] font-bold text-muted">
+        <div className="flex items-center gap-3 border-t border-line px-4 py-2.5 text-[11px] font-bold text-muted">
           <span className="inline-flex items-center gap-1"><Keyboard size={11} /> ↑↓ navigate</span>
           <span>↵ open</span>
           <span className="ml-auto inline-flex items-center gap-1"><span className="rounded border border-line px-1">⌘</span><span className="rounded border border-line px-1">K</span></span>

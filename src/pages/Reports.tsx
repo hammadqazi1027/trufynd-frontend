@@ -72,7 +72,7 @@ export function ReportsPage() {
               render: (row) => (
                 <Link to={`/listing/${row.listing_uid}`} className="group inline-flex max-w-[300px] flex-col">
                   <span className="truncate font-extrabold text-ink group-hover:text-forest">{row.title || row.listing_uid}</span>
-                  <span className="mt-0.5 text-[9.5px] text-muted">{row.city || '—'} · {row.price ? formatPKR(row.price) : '—'}</span>
+                  <span className="mt-0.5 text-[11px] text-muted">{row.city || '—'} · {row.price ? formatPKR(row.price) : '—'}</span>
                 </Link>
               ),
             },
@@ -82,18 +82,18 @@ export function ReportsPage() {
               key: 'status',
               label: 'Status',
               render: (row) => (
-                <span className={`rounded-full px-2 py-1 text-[9px] font-extrabold uppercase tracking-[0.1em] ${row.status === 'open' ? 'bg-caution-soft text-caution-deep' : 'bg-safe-soft text-safe-deep'}`}>
+                <span className={`rounded-full px-2 py-1 text-[11px] font-extrabold uppercase tracking-[0.1em] ${row.status === 'open' ? 'bg-caution-soft text-caution-deep' : 'bg-safe-soft text-safe-deep'}`}>
                   {row.status}
                 </span>
               ),
             },
             { key: 'date', label: 'Submitted', render: (row) => <span className="text-muted">{formatDate(row.created_at)}</span> },
-            { key: 'open', label: '', render: (row) => <Link to={`/listing/${row.listing_uid}`} className="inline-flex items-center gap-1 text-[9.5px] font-extrabold text-forest">Open <ArrowUpRight size={11} /></Link> },
+            { key: 'open', label: '', render: (row) => <Link to={`/listing/${row.listing_uid}`} className="inline-flex items-center gap-1 text-[11px] font-extrabold text-forest">Open <ArrowUpRight size={11} /></Link> },
           ]}
           rows={rows}
           rowKey={(row) => row.id}
           empty={fetching ? 'Loading your reports…' : 'You have not reported a listing yet.'}
-          footer={<p className="text-[9px] text-muted">Reports are opinions, not proof. A seller can respond or verify their email to raise the score.</p>}
+          footer={<p className="text-[11px] text-muted">Reports are opinions, not proof. A seller can respond or verify their email to raise the score.</p>}
         />
       </div>
     </div>

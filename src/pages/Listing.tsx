@@ -1,14 +1,13 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
-  ArrowLeft,
   ArrowUpRight,
   Bath,
   BedDouble,
   Building2,
   CalendarDays,
+  CameraOff,
   CarFront,
-  Check,
   ChevronLeft,
   ChevronRight,
   Clock,
@@ -24,17 +23,13 @@ import {
   ShieldCheck,
   Star,
   TrendingDown,
-  TrendingUp,
-  UserRound,
   X,
   Zap,
 } from 'lucide-react';
 import type { Listing } from '../lib/types';
 import { api, ApiError } from '../lib/api';
-import { useToast } from '../context/ToastContext';
 import { BandBadge } from '../components/BandBadge';
 import { SourceBadge } from '../components/SourceBadge';
-import { ScoreRing } from '../components/ScoreRing';
 import { SaveButton } from '../components/SaveButton';
 import { ReportButton } from '../components/ReportModal';
 import { FactorRow } from '../components/FactorRow';
@@ -42,8 +37,10 @@ import { ListingCard } from '../components/ListingCard';
 import { DetailSkeleton } from '../components/Skeletons';
 import { EmptyState } from '../components/EmptyState';
 import { MapView } from '../components/MapView';
+import { TrustBar } from '../components/TrustBar';
 import {
-  BAND_META,
+  bandMeta,
+  cleanLocation,
   cn,
   formatDate,
   formatNumber,
@@ -51,14 +48,19 @@ import {
   initials,
   timeAgo,
 } from '../lib/format';
+import { safeImageUrl, safeMarketplaceUrl } from '../lib/url';
 import { fallbackPhoto } from '../lib/images';
 
-function Gallery({ images, title }: { images: string[]; title: string }) {
+function Gallery({ images: inputImages, title, group }: { images: string[]; title: string; group?: string }) {
+  const images = Array.isArray(inputImages) ? inputImages.filter((src): src is string => typeof src === 'string') : [];
   const [open, setOpen] = useState(false);
   const [index, setIndex] = useState(0);
   const [failed, setFailed] = useState<Record<number, boolean>>({});
-  const shown = images.slice(0, 5);
+  const shown = images.slice(0, 3);
+  const fallback = fallbackPhoto(group);
+  const img = (src: string, i: number) => (failed[i] ? fallback : safeImageUrl(src) || fallback);
   const show = (i: number) => {
+    if (!images.length) return;
     setIndex(i);
     setOpen(true);
   };
@@ -79,60 +81,81 @@ function Gallery({ images, title }: { images: string[]; title: string }) {
     };
   }, [open, images.length]);
 
-  const img = (src: string, i: number) => (failed[i] ? fallbackPhoto() : src);
+  if (!images.length) {
+    return (
+      <div className="flex aspect-[16/9] max-h-[520px] flex-col items-center justify-center gap-2 border border-line bg-paper text-center">
+        <CameraOff size={28} className="text-muted/70" />
+        <p className="text-[12px] font-semibold text-muted">No photos on the source listing</p>
+      </div>
+    );
+  }
 
   return (
     <>
       {images.length < 3 ? (
-        <div className="relative overflow-hidden rounded-[1.6rem]">
+        <div className="relative overflow-hidden border border-line bg-mint-soft">
           <button type="button" onClick={() => show(0)} className="group block w-full">
-            <img src={img(shown[0], 0)} alt={title} className="aspect-[16/9] max-h-[560px] w-full object-cover transition duration-700 group-hover:scale-[1.02]" />
+            <img
+              src={img(shown[0], 0)}
+              onError={() => setFailed((prev) => ({ ...prev, 0: true }))}
+              alt={title}
+              className="aspect-[16/9] max-h-[520px] w-full object-cover transition duration-500 group-hover:scale-[1.02]"
+            />
           </button>
-          <span className="absolute bottom-3 left-3 rounded-full bg-forest-deep/70 px-3 py-1.5 text-[10px] font-extrabold text-white backdrop-blur">
+          <span className="absolute bottom-3 left-3 bg-forest-deep/70 px-2.5 py-1.5 text-[11px] font-bold text-white backdrop-blur">
             {images.length} photo{images.length === 1 ? '' : 's'}
           </span>
         </div>
       ) : (
         <>
-          <div className="hidden gap-2 overflow-hidden rounded-[1.6rem] lg:grid lg:grid-cols-[1.55fr_1fr] lg:grid-rows-2">
-            <button type="button" onClick={() => show(0)} className="group relative row-span-2 overflow-hidden bg-mint-soft">
+          <div className="hidden h-[420px] grid-cols-[1.55fr_1fr] grid-rows-2 gap-2 lg:grid xl:h-[460px]">
+            <button
+              type="button"
+              onClick={() => show(0)}
+              className="group relative row-span-2 overflow-hidden bg-mint-soft"
+            >
               <img
                 src={img(shown[0], 0)}
                 onError={() => setFailed((prev) => ({ ...prev, 0: true }))}
                 alt={title}
-                className="h-full min-h-[420px] w-full object-cover transition duration-700 group-hover:scale-[1.03]"
+                className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-[1.02]"
               />
-              <span className="absolute bottom-3 left-3 rounded-full bg-forest-deep/70 px-3 py-1.5 text-[10px] font-extrabold text-white backdrop-blur">
-                {images.length} photos · representative
+              <span className="absolute bottom-3 left-3 bg-forest-deep/70 px-2.5 py-1.5 text-[11px] font-bold text-white backdrop-blur">
+                {images.length} photos
               </span>
             </button>
-            {shown.slice(1, 5).map((image, i) => (
+            {shown.slice(1, 3).map((image, i) => (
               <button
                 key={`${image}-${i}`}
                 type="button"
                 onClick={() => show(i + 1)}
-                className="group relative min-h-[205px] overflow-hidden bg-mint-soft"
+                className="group relative overflow-hidden bg-mint-soft"
               >
                 <img
                   src={img(image, i + 1)}
                   onError={() => setFailed((prev) => ({ ...prev, [i + 1]: true }))}
                   alt={`${title} photo ${i + 2}`}
-                  className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.04]"
+                  className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
                 />
-                {i === 3 && images.length > 5 && (
-                  <span className="absolute inset-0 grid place-items-center bg-forest-deep/55 text-sm font-extrabold text-white">
-                    +{images.length - 5} more photos
+                {i === 1 && images.length > 3 && (
+                  <span className="absolute inset-0 grid place-items-center bg-forest-deep/45 text-[12px] font-bold text-white">
+                    +{images.length - 3} more photos
                   </span>
                 )}
               </button>
             ))}
           </div>
 
-          <div className="relative overflow-hidden rounded-[1.6rem] lg:hidden">
+          <div className="relative overflow-hidden border border-line bg-mint-soft lg:hidden">
             <button type="button" onClick={() => show(0)} className="block w-full">
-              <img src={img(shown[0], 0)} alt={title} className="aspect-[4/3] w-full object-cover" />
+              <img
+                src={img(shown[0], 0)}
+                onError={() => setFailed((prev) => ({ ...prev, 0: true }))}
+                alt={title}
+                className="aspect-[4/3] w-full object-cover"
+              />
             </button>
-            <span className="absolute bottom-3 left-3 rounded-full bg-forest-deep/70 px-3 py-1.5 text-[10px] font-extrabold text-white backdrop-blur">
+            <span className="absolute bottom-3 left-3 bg-forest-deep/70 px-2.5 py-1.5 text-[11px] font-bold text-white backdrop-blur">
               1 / {images.length}
             </span>
           </div>
@@ -142,19 +165,38 @@ function Gallery({ images, title }: { images: string[]; title: string }) {
       {open && (
         <div className="fixed inset-0 z-[95] flex flex-col bg-forest-deep/95 p-4 backdrop-blur">
           <div className="flex items-center justify-between text-white">
-            <span className="text-xs font-bold">
+            <span className="text-[12px] font-bold">
               {index + 1} / {images.length}
             </span>
-            <button type="button" onClick={() => setOpen(false)} className="grid h-10 w-10 place-items-center rounded-full bg-white/10 hover:bg-white/20" aria-label="Close gallery">
+            <button
+              type="button"
+              onClick={() => setOpen(false)}
+              className="grid h-10 w-10 place-items-center border border-white/15 bg-white/10 text-white hover:bg-white/20"
+              aria-label="Close gallery"
+            >
               <X size={18} />
             </button>
           </div>
           <div className="relative flex flex-1 items-center justify-center">
-            <button type="button" onClick={() => setIndex((i) => (i - 1 + images.length) % images.length)} className="absolute left-0 z-10 grid h-11 w-11 place-items-center rounded-full bg-white/10 text-white hover:bg-white/20" aria-label="Previous photo">
+            <button
+              type="button"
+              onClick={() => setIndex((i) => (i - 1 + images.length) % images.length)}
+              className="absolute left-0 z-10 grid h-11 w-11 place-items-center border border-white/15 bg-white/10 text-white hover:bg-white/20"
+              aria-label="Previous photo"
+            >
               <ChevronLeft size={20} />
             </button>
-            <img src={img(images[index], index)} alt={`${title} ${index + 1}`} className="max-h-[82vh] max-w-full rounded-2xl object-contain" />
-            <button type="button" onClick={() => setIndex((i) => (i + 1) % images.length)} className="absolute right-0 z-10 grid h-11 w-11 place-items-center rounded-full bg-white/10 text-white hover:bg-white/20" aria-label="Next photo">
+            <img
+              src={img(images[index], index)}
+              alt={`${title} ${index + 1}`}
+              className="max-h-[82vh] max-w-full object-contain"
+            />
+            <button
+              type="button"
+              onClick={() => setIndex((i) => (i + 1) % images.length)}
+              className="absolute right-0 z-10 grid h-11 w-11 place-items-center border border-white/15 bg-white/10 text-white hover:bg-white/20"
+              aria-label="Next photo"
+            >
               <ChevronRight size={20} />
             </button>
           </div>
@@ -171,7 +213,6 @@ export function ListingPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [expanded, setExpanded] = useState(false);
-  const { toast } = useToast();
 
   const load = useCallback(async () => {
     try {
@@ -204,13 +245,11 @@ export function ListingPage() {
     };
   }, [uid]);
 
-  const refreshed = useMemo(() => listing, [listing]);
-
   if (loading) return <DetailSkeleton />;
 
-  if (error || !refreshed) {
+  if (error || !listing) {
     return (
-      <div className="container-x py-16">
+      <div className="mx-auto w-full max-w-[1320px] px-5 py-16 sm:px-8">
         <EmptyState
           icon="search"
           title="We could not find this listing"
@@ -221,7 +260,8 @@ export function ListingPage() {
     );
   }
 
-  const listingData = refreshed;
+  const listingData = listing;
+  const sourceUrl = safeMarketplaceUrl(listingData.url);
   const seller = listingData.seller || {
     sellerId: null,
     name: listingData.agencyName || listingData.sellerName || 'Marketplace seller',
@@ -239,8 +279,15 @@ export function ListingPage() {
     activeAds: null,
     phones: listingData.phones || [],
   };
-  const band = BAND_META[listingData.band];
-  const totalPoints = listingData.factors.reduce((sum, factor) => sum + factor.points, 0);
+  const factors = Array.isArray(listingData.factors) ? listingData.factors : [];
+  const totalPoints = factors.reduce((sum, factor) => sum + factor.points, 0);
+  const band = bandMeta(listingData.band);
+  const history = listingData.priceHistory || [];
+  const priceChanged = new Set(history.map((event) => event.price)).size > 1;
+  const location = cleanLocation(listingData.location, listingData.city || 'Pakistan');
+  const imageNote =
+    listingData.imageNote ||
+    (listingData.representativeImages ? 'Some photos are representative of the listing layout.' : null);
 
   const carSpecs = [
     listingData.car?.year ? { icon: CalendarDays, label: 'Year', value: String(listingData.car.year) } : null,
@@ -260,212 +307,241 @@ export function ListingPage() {
   const specs = listingData.group === 'cars' ? carSpecs : propertySpecs;
   const description = listingData.description || listingData.summary || 'The seller did not provide a description.';
   const longDescription = description.length > 520;
-  const priceChanged = new Set((listingData.priceHistory || []).map((event) => event.price)).size > 1;
   const uniquePhones = (seller.phones || []).filter(
     (phone, index, all) => all.findIndex((item) => item.masked === phone.masked) === index,
   );
+  const perSqft =
+    listingData.areaLabel && listingData.group !== 'cars'
+      ? `${formatPKR(Math.round(listingData.price / (listingData.area || 1) / 10.7639))} per sqft`
+      : `Ad ID ${listingData.sourceAdId || '—'}`;
 
   return (
-    <div className="container-x py-6 sm:py-8">
-      <nav className="flex items-center gap-1.5 text-[10px] font-bold text-muted/70" aria-label="Breadcrumb">
-        <Link to="/" className="hover:text-forest">Home</Link>
+    <div className="mx-auto w-full max-w-[1320px] px-5 py-5 sm:px-8 sm:py-6">
+      <nav className="flex items-center gap-1.5 text-[11px] font-bold text-muted" aria-label="Breadcrumb">
+        <Link to="/" className="transition hover:text-forest">Home</Link>
         <span>/</span>
-        <Link to="/search" className="hover:text-forest">Search</Link>
+        <Link to="/search" className="transition hover:text-forest">Search</Link>
         <span>/</span>
-        <span className="max-w-[200px] truncate text-ink/60">{listingData.title}</span>
+        <span className="max-w-[220px] truncate text-ink/60">{listingData.title}</span>
       </nav>
 
       <div className="mt-4">
-        <Gallery images={listingData.images} title={listingData.title} />
-        {listingData.imageNote && (
-          <p className="mt-2 text-[10px] font-medium text-muted/70">{listingData.imageNote}</p>
-        )}
+        <Gallery images={listingData.images} title={listingData.title} group={listingData.group} />
+        {imageNote && <p className="mt-2 text-[11px] leading-5 text-muted">{imageNote}</p>}
       </div>
 
-      <div className="mt-6 grid gap-8 lg:grid-cols-[1.62fr_1fr]">
+      <div className="mt-5 flex flex-wrap items-center gap-2">
+        <SourceBadge source={listingData.source} />
+        {listingData.isVerified && (
+          <span className="inline-flex items-center gap-1.5 border border-safe/20 bg-safe-soft px-2.5 py-1.5 text-[11px] font-bold text-safe-deep">
+            <ShieldCheck size={12} /> Source verified
+          </span>
+        )}
+        <BandBadge band={listingData.band} score={listingData.score} size="sm" />
+        {listingData.openReports ? (
+          <span className="inline-flex items-center gap-1.5 border border-risk/20 bg-risk-soft px-2.5 py-1.5 text-[11px] font-bold text-risk-deep">
+            <Flag size={12} /> {listingData.openReports} open report{listingData.openReports === 1 ? '' : 's'}
+          </span>
+        ) : null}
+      </div>
+
+      <div className="mt-3 flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
         <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-            <SourceBadge source={listingData.source} />
-            {listingData.isVerified && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-safe-soft px-2.5 py-1.5 text-[10px] font-extrabold text-safe-deep ring-1 ring-safe/20">
-                <ShieldCheck size={11} /> Source verified
-              </span>
-            )}
-            <BandBadge band={listingData.band} score={listingData.score} size="sm" />
-            {listingData.openReports ? (
-              <span className="inline-flex items-center gap-1 rounded-full bg-risk-soft px-2.5 py-1.5 text-[10px] font-extrabold text-risk-deep">
-                <Flag size={11} /> {listingData.openReports} open report{listingData.openReports === 1 ? '' : 's'}
-              </span>
-            ) : null}
-          </div>
+          <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-muted">
+            {listingData.purpose === 'for-rent' ? 'For rent' : 'For sale'} · {listingData.categoryName}
+          </p>
+          <h1 className="display mt-2 text-[28px] font-semibold leading-[1.35] tracking-[-0.03em] sm:text-[38px]">
+            {listingData.title}
+          </h1>
+          <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] font-semibold text-muted">
+            <MapPin size={14} className="text-forest/60" />
+            {location}
+            <span className="text-line">·</span>
+            <Clock size={12} /> checked {timeAgo(listingData.lastChecked || listingData.lastSeen)}
+          </p>
+        </div>
+        <div className="shrink-0 lg:text-right">
+          <p className="display text-[30px] font-semibold leading-none tracking-[-0.03em] text-forest sm:text-[38px]">
+            {formatPKR(listingData.price, { purpose: listingData.purpose })}
+          </p>
+          <p className="mt-1.5 text-[11px] font-semibold text-muted">{perSqft}</p>
+        </div>
+      </div>
 
-          <div className="mt-3 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-            <div className="min-w-0">
-              <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-muted">
-                {listingData.purpose === 'for-rent' ? 'For rent' : 'For sale'} · {listingData.categoryName}
-              </p>
-              <h1 className="display mt-1.5 text-[30px] font-semibold leading-[1.06] tracking-[-0.035em] sm:text-[40px]">
-                {listingData.title}
-              </h1>
-              <p className="mt-2 flex items-center gap-1.5 text-[12px] font-semibold text-muted">
-                <MapPin size={14} className="text-forest/60" />
-                {listingData.location?.replace(/,?\s*Pakistan$/i, '') || listingData.city}
-                <span className="mx-1 text-line">·</span>
-                <Clock size={12} /> checked {timeAgo(listingData.lastChecked || listingData.lastSeen)}
-              </p>
+      <div className="mt-5 flex flex-wrap gap-2">
+        <SaveButton uid={listingData.uid} saved={listingData.saved} variant="button" />
+        <ReportButton
+          uid={listingData.uid}
+          onScoreChange={() => {
+            load();
+            window.dispatchEvent(new Event('tf:alerts-changed'));
+          }}
+        />
+        <a
+          href={sourceUrl || undefined}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-disabled={!sourceUrl}
+          className="btn-primary"
+        >
+          View original ad <ExternalLink size={14} />
+        </a>
+      </div>
+
+      <div
+        className={cn(
+          'mt-6 grid grid-cols-2 gap-px border border-line bg-line',
+          specs.length >= 5 ? 'sm:grid-cols-5' : 'sm:grid-cols-4',
+        )}
+      >
+        {specs.map((spec) => {
+          const Icon = spec.icon;
+          return (
+            <div key={spec.label} className="bg-cream p-3.5">
+              <Icon size={15} className="text-forest/60" />
+              <p className="mt-2 text-[11px] font-bold uppercase tracking-[0.12em] text-muted">{spec.label}</p>
+              <p className="mt-0.5 truncate text-[14px] font-semibold">{spec.value}</p>
             </div>
-            <div className="shrink-0 sm:text-right">
-              <p className="display text-[34px] font-semibold leading-none tracking-[-0.04em] text-forest sm:text-[40px]">
-                {formatPKR(listingData.price, { purpose: listingData.purpose })}
-              </p>
-              <p className="mt-1 text-[10px] font-bold text-muted">
-                {listingData.areaLabel && listingData.group !== 'cars'
-                  ? `${formatPKR(Math.round(listingData.price / (listingData.area || 1) / 10.7639))} per sqft`
-                  : `Ad ID ${listingData.sourceAdId || '—'}`}
-              </p>
-            </div>
-          </div>
+          );
+        })}
+      </div>
 
-          <div className="mt-5 flex flex-wrap gap-2">
-            <SaveButton uid={listingData.uid} saved={listingData.saved} variant="button" />
-            <ReportButton
-              uid={listingData.uid}
-              onScoreChange={() => {
-                load();
-                window.dispatchEvent(new Event('tf:alerts-changed'));
-              }}
-            />
-            <a href={listingData.url} target="_blank" rel="noopener noreferrer" className="btn-primary">
-              View original ad <ExternalLink size={14} />
-            </a>
-          </div>
-
-          <div className="mt-7 grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {specs.map((spec) => {
-              const Icon = spec.icon;
-              return (
-                <div key={spec.label} className="rounded-2xl border border-line bg-cream p-3.5">
-                  <Icon size={16} className="text-forest/60" />
-                  <p className="mt-2 text-[9px] font-extrabold uppercase tracking-[0.12em] text-muted">{spec.label}</p>
-                  <p className="mt-0.5 truncate text-[13px] font-extrabold">{spec.value}</p>
-                </div>
-              );
-            })}
-          </div>
-
-          {/* TRUST REPORT */}
-          <div className="surface-dark grain relative mt-6 overflow-hidden rounded-[1.8rem] p-5 text-white shadow-lift sm:p-6">
-            <div className="pointer-events-none absolute -right-20 -top-20 h-56 w-56 rounded-full bg-gold/10 blur-3xl" />
-            <div className="relative flex flex-wrap items-center justify-between gap-4">
-              <div className="flex items-center gap-4">
-                <ScoreRing score={listingData.score} band={listingData.band} size={86} dark />
-                <div>
-                  <p className="text-[9px] font-extrabold uppercase tracking-[0.18em] text-white/40">Trufynd trust report</p>
-                  <p className="display mt-1 text-xl font-semibold">{listingData.bandLabel}</p>
-                  <p className="mt-1 text-[10.5px] font-semibold text-white/50">
-                    {Math.round(totalPoints)} of 100 points · automatic check
+      <div className="mt-7 grid gap-6 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:items-start">
+        <div className="min-w-0 space-y-6">
+          <section className="border border-line bg-cream p-5 sm:p-6">
+            <div className="flex flex-wrap items-start justify-between gap-4">
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-muted">Trufynd trust report</p>
+                <div className="mt-2 flex items-end gap-2">
+                  <p className={cn('display text-[46px] font-semibold leading-none tracking-[-0.04em]', band.text)}>
+                    {listingData.score}
                   </p>
+                  <p className="pb-1 text-[12px] font-semibold text-muted">/ 100</p>
+                  <p className={cn('pb-1 text-[14px] font-semibold', band.text)}>{listingData.bandLabel}</p>
                 </div>
+                <p className="mt-1.5 text-[11px] font-semibold text-muted">
+                  {Math.round(totalPoints)} of 100 points · automatic check
+                </p>
               </div>
-              <div className="rounded-2xl border border-white/10 bg-white/[0.05] px-3 py-2 text-right">
-                <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-white/40">Open reports</p>
-                <p className="display mt-0.5 text-2xl font-semibold">{listingData.openReports || 0}</p>
+              <div className="border border-line bg-paper px-3.5 py-2.5 text-right">
+                <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-muted">Open reports</p>
+                <p className="display mt-0.5 text-[24px] font-semibold leading-none">{listingData.openReports || 0}</p>
               </div>
             </div>
 
-            <div className="relative mt-5 space-y-2">
-              {listingData.factors.map((factor) => (
-                <FactorRow key={factor.key} factor={factor} dark />
-              ))}
+            <div className="mt-4">
+              <TrustBar factors={factors} />
+            </div>
+            <div className="mt-4">
+              {factors.length > 0 ? (
+                factors.map((factor) => <FactorRow key={factor.key} factor={factor} />)
+              ) : (
+                <p className="text-[12px] leading-5 text-muted">No factor breakdown is available for this listing yet.</p>
+              )}
             </div>
 
-            <div className="relative mt-4 flex flex-col gap-2 rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-              <p className="max-w-md text-[10px] leading-5 text-white/45">
+            <div className="mt-4 flex flex-col gap-2 border-t border-line pt-4 sm:flex-row sm:items-center sm:justify-between">
+              <p className="max-w-lg text-[11px] leading-5 text-muted">
                 This is an automatic check, not an accusation or a guarantee. The seller can raise the score by
-                verifying their phone number.
+                verifying their details.
               </p>
-              <Link to="/trust" className="inline-flex shrink-0 items-center gap-1 text-[10.5px] font-extrabold text-gold hover:text-[#FDBA74]">
+              <Link
+                to="/trust"
+                className="inline-flex shrink-0 items-center gap-1 text-[11px] font-bold text-forest hover:underline"
+              >
                 How scoring works <ArrowUpRight size={12} />
               </Link>
             </div>
-          </div>
+          </section>
 
-          {/* DESCRIPTION */}
-          <section className="card mt-6 p-5 sm:p-6">
-            <div className="flex items-center justify-between gap-3">
-              <h2 className="display text-2xl font-semibold">About this listing</h2>
-              <span className="chip chip-forest">{listingData.sourceLabel}</span>
+          <section className="border border-line bg-cream p-5 sm:p-6">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className="display text-[22px] font-semibold">About this listing</h2>
+              <SourceBadge source={listingData.source} size="xs" />
             </div>
-            <p className={cn('mt-3 whitespace-pre-line text-[12.5px] leading-6 text-ink/70', !expanded && longDescription && 'line-clamp-[8]')}>
+            <p
+              className={cn(
+                'mt-3 whitespace-pre-line text-[12.5px] leading-6 text-ink/70',
+                !expanded && longDescription && 'line-clamp-[8]',
+              )}
+            >
               {description}
             </p>
             {longDescription && (
-              <button type="button" onClick={() => setExpanded((v) => !v)} className="mt-2 text-[11px] font-extrabold text-forest underline decoration-line underline-offset-4">
+              <button
+                type="button"
+                onClick={() => setExpanded((value) => !value)}
+                className="mt-2 text-[11px] font-bold text-forest underline decoration-line underline-offset-4"
+              >
                 {expanded ? 'Show less' : 'Read the full description'}
               </button>
             )}
-            <div className="mt-5 grid gap-2 sm:grid-cols-3">
-              <div className="rounded-2xl bg-paper/80 p-3">
-                <p className="text-[9px] font-extrabold uppercase tracking-[0.12em] text-muted">Marketplace</p>
-                <p className="mt-1 text-[12px] font-extrabold">{listingData.sourceLabel}</p>
-              </div>
-              <div className="rounded-2xl bg-paper/80 p-3">
-                <p className="text-[9px] font-extrabold uppercase tracking-[0.12em] text-muted">First seen</p>
-                <p className="mt-1 text-[12px] font-extrabold">{formatDate(listingData.trackedSince || listingData.firstSeen)}</p>
-              </div>
-              <div className="rounded-2xl bg-paper/80 p-3">
-                <p className="text-[9px] font-extrabold uppercase tracking-[0.12em] text-muted">Last checked</p>
-                <p className="mt-1 text-[12px] font-extrabold">{timeAgo(listingData.lastChecked || listingData.lastSeen)}</p>
-              </div>
-            </div>
-          </section>
-
-          {/* PRICE HISTORY */}
-          <section className="card mt-6 p-5 sm:p-6">
-            <div className="flex items-center justify-between gap-3">
-              <h2 className="display text-2xl font-semibold">Price &amp; listing history</h2>
-              {priceChanged ? (
-                <span className="inline-flex items-center gap-1 rounded-full bg-caution-soft px-2.5 py-1.5 text-[10px] font-extrabold text-caution-deep">
-                  <TrendingDown size={11} /> Price changed
-                </span>
-              ) : (
-                <span className="inline-flex items-center gap-1 rounded-full bg-mint-soft px-2.5 py-1.5 text-[10px] font-extrabold text-forest">
-                  <Check size={11} /> No change seen
-                </span>
-              )}
-            </div>
-            <div className="mt-4 space-y-0">
-              {(listingData.priceHistory || []).map((event, index) => (
-                <div key={`${event.date}-${index}`} className="flex gap-3">
-                  <div className="flex flex-col items-center">
-                    <span className={cn('mt-1 h-2.5 w-2.5 rounded-full ring-4', index === 0 ? 'bg-forest ring-mint-soft' : 'bg-gold ring-gold-soft')} />
-                    {index < (listingData.priceHistory?.length || 0) - 1 && <span className="my-1 h-10 w-px bg-line" />}
-                  </div>
-                  <div className="pb-4">
-                    <p className="text-[12px] font-extrabold">{formatPKR(event.price, { purpose: listingData.purpose })}</p>
-                    <p className="text-[10.5px] font-semibold text-muted">
-                      {event.label} · {formatDate(event.date)}
-                    </p>
-                  </div>
+            <div className="mt-5 grid gap-px border border-line bg-line sm:grid-cols-3">
+              {[
+                ['Marketplace', listingData.sourceLabel],
+                ['First seen', formatDate(listingData.trackedSince || listingData.firstSeen)],
+                ['Last checked', timeAgo(listingData.lastChecked || listingData.lastSeen)],
+              ].map(([label, value]) => (
+                <div key={label} className="bg-cream p-3">
+                  <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-muted">{label}</p>
+                  <p className="mt-1 text-[12px] font-semibold">{value}</p>
                 </div>
               ))}
             </div>
-            <p className="mt-1 rounded-xl bg-paper/80 px-3 py-2 text-[10px] leading-4 text-muted">
+          </section>
+
+          <section className="border border-line bg-cream p-5 sm:p-6">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className="display text-[22px] font-semibold">Price &amp; listing history</h2>
+              {history.length > 0 && (
+                priceChanged ? (
+                  <span className="inline-flex items-center gap-1.5 border border-caution/20 bg-caution-soft px-2.5 py-1.5 text-[11px] font-bold text-caution-deep">
+                    <TrendingDown size={12} /> Price changed
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center border border-safe/20 bg-safe-soft px-2.5 py-1.5 text-[11px] font-bold text-safe-deep">
+                    No change seen
+                  </span>
+                )
+              )}
+            </div>
+
+            {history.length > 0 ? (
+              <div className="mt-4">
+                {history.map((event, index) => (
+                  <div key={`${event.date}-${index}`} className="flex gap-3">
+                    <div className="flex flex-col items-center">
+                      <span className={cn('tf-square mt-1.5 h-2.5 w-2.5 shrink-0', index === 0 ? 'bg-forest' : 'bg-gold')} />
+                      {index < history.length - 1 && <span className="my-1 w-px flex-1 bg-line" />}
+                    </div>
+                    <div className="pb-4">
+                      <p className="text-[12px] font-semibold">{formatPKR(event.price, { purpose: listingData.purpose })}</p>
+                      <p className="text-[11px] font-semibold text-muted">
+                        {event.label} · {formatDate(event.date)}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="mt-4 text-[12px] text-muted">No price changes recorded yet.</p>
+            )}
+
+            <p className="mt-2 border-t border-line pt-3 text-[11px] leading-5 text-muted">
               We record the price every time the source is checked. A change creates an alert for everyone who saved
               this listing.
             </p>
           </section>
 
-          {/* LOCATION */}
           {listingData.lat && listingData.lng && (
-            <section className="mt-6">
-              <div className="mb-3 flex items-center justify-between">
-                <h2 className="display text-2xl font-semibold">Location</h2>
+            <section>
+              <div className="mb-3 flex items-center justify-between gap-3">
+                <h2 className="display text-[22px] font-semibold">Location</h2>
                 <a
-                  href={`https://www.openstreetmap.org/?mlat=${listingData.lat}&mlon=${listingData.lng}#map=15/${listingData.lat}/${listingData.lng}`}
+                  href={`https://www.openstreetmap.org/?mlat=${Number(listingData.lat)}&mlon=${Number(listingData.lng)}#map=15/${Number(listingData.lat)}/${Number(listingData.lng)}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-[10.5px] font-extrabold text-forest"
+                  className="inline-flex items-center gap-1 text-[11px] font-bold text-forest"
                 >
                   Open map <ArrowUpRight size={12} />
                 </a>
@@ -474,15 +550,14 @@ export function ListingPage() {
             </section>
           )}
 
-          {/* SIMILAR */}
           {similar.length > 0 && (
-            <section className="mt-8">
+            <section>
               <div className="flex items-end justify-between gap-3">
                 <div>
-                  <span className="eyebrow">Keep comparing</span>
-                  <h2 className="display mt-1 text-2xl font-semibold sm:text-3xl">Similar listings</h2>
+                  <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-muted">Keep comparing</p>
+                  <h2 className="display mt-1 text-[24px] font-semibold sm:text-[28px]">Similar listings</h2>
                 </div>
-                <Link to="/search" className="text-[10.5px] font-extrabold text-forest">See all</Link>
+                <Link to="/search" className="text-[11px] font-bold text-forest">See all</Link>
               </div>
               <div className="mt-4 grid gap-4 sm:grid-cols-2">
                 {similar.slice(0, 4).map((item) => (
@@ -493,88 +568,100 @@ export function ListingPage() {
           )}
         </div>
 
-        {/* SIDEBAR */}
-        <aside className="space-y-4 lg:sticky lg:top-[88px] lg:self-start">
-          <div className="card p-5">
+        <aside className="space-y-4 lg:sticky lg:top-[84px]">
+          <section className="border border-line bg-cream p-5">
             <div className="flex items-start gap-3">
-              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-forest text-[14px] font-black text-white ring-2 ring-gold/40">
+              <span className="grid h-12 w-12 shrink-0 place-items-center bg-forest text-[14px] font-black text-white">
                 {initials(seller.name)}
               </span>
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <p className="truncate text-sm font-extrabold">{seller.name}</p>
+                  <p className="truncate text-[15px] font-semibold">{seller.name}</p>
                   {seller.marketplaceVerified && <ShieldCheck size={14} className="shrink-0 text-safe" />}
                 </div>
-                <p className="mt-0.5 text-[10.5px] font-semibold capitalize text-muted">
+                <p className="mt-0.5 text-[11px] font-semibold capitalize text-muted">
                   {seller.sellerType} · {seller.agencyName || seller.source}
                 </p>
                 {seller.rating ? (
-                  <p className="mt-1 inline-flex items-center gap-1 text-[10.5px] font-bold text-gold-deep">
+                  <p className="mt-1 inline-flex items-center gap-1 text-[11px] font-bold text-gold-deep">
                     <Star size={11} fill="currentColor" /> {seller.rating.toFixed(1)} · {seller.reviewCount} reviews
                   </p>
                 ) : (
-                  <p className="mt-1 text-[10px] font-semibold text-muted/70">No public reviews matched</p>
+                  <p className="mt-1 text-[11px] font-semibold text-muted">No public reviews matched</p>
                 )}
               </div>
             </div>
 
-            <div className="mt-4 rounded-2xl border border-line bg-paper/70 p-3">
+            <div className="mt-4 border-t border-line pt-4">
               <div className="flex items-center justify-between">
-                <p className="text-[10px] font-extrabold uppercase tracking-[0.12em] text-muted">Seller trust</p>
-                <p className="text-[11px] font-black text-forest">
+                <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-muted">Seller trust</p>
+                <p className="text-[12px] font-bold text-forest">
                   {seller.trustScore !== null ? `${Math.round(seller.trustScore)}/100` : 'Not matched'}
                 </p>
               </div>
-              <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-line">
+              <div className="tf-square mt-2 h-1.5 overflow-hidden bg-line/60">
                 <div
-                  className="h-full rounded-full bg-safe transition-all duration-700"
-                  style={{ width: `${seller.trustScore !== null ? seller.trustScore : 20}%` }}
+                  className="tf-square h-full bg-safe"
+                  style={{ width: `${seller.trustScore !== null ? Math.max(0, Math.min(100, seller.trustScore)) : 20}%` }}
                 />
               </div>
-              <p className="mt-1.5 text-[9.5px] leading-4 text-muted">
+              <p className="mt-2 text-[11px] leading-5 text-muted">
                 Built from profile completeness, reviews, tenure and active inventory.
               </p>
             </div>
 
-            <div className="mt-3 grid grid-cols-2 gap-2">
-              <div className="rounded-xl bg-paper/70 p-2.5 text-center">
-                <p className="text-[9px] font-bold uppercase tracking-[0.1em] text-muted">Active ads</p>
-                <p className="mt-0.5 text-sm font-extrabold">{seller.activeAds ? formatNumber(seller.activeAds) : '—'}</p>
+            <div className="mt-4 grid grid-cols-2 gap-px border border-line bg-line">
+              <div className="bg-cream p-3 text-center">
+                <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-muted">Active ads</p>
+                <p className="mt-1 text-[14px] font-semibold">
+                  {seller.activeAds ? formatNumber(seller.activeAds) : '—'}
+                </p>
               </div>
-              <div className="rounded-xl bg-paper/70 p-2.5 text-center">
-                <p className="text-[9px] font-bold uppercase tracking-[0.1em] text-muted">Member since</p>
-                <p className="mt-0.5 text-sm font-extrabold">{seller.memberSince ? new Date(seller.memberSince).getFullYear() : '—'}</p>
+              <div className="bg-cream p-3 text-center">
+                <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-muted">Member since</p>
+                <p className="mt-1 text-[14px] font-semibold">
+                  {seller.memberSince ? new Date(seller.memberSince).getFullYear() : '—'}
+                </p>
               </div>
             </div>
 
             <div className="mt-4 space-y-2">
-              {(uniquePhones || []).slice(0, 3).map((phone, index) => (
-                <div key={`${phone.kind}-${index}`} className="flex items-center justify-between rounded-xl border border-line bg-surface px-3 py-2.5">
+              {uniquePhones.slice(0, 3).map((phone, index) => (
+                <div
+                  key={`${phone.kind}-${index}`}
+                  className="flex items-center justify-between border border-line bg-paper px-3 py-2.5"
+                >
                   <span className="inline-flex items-center gap-2 text-[11px] font-bold capitalize text-ink/70">
                     <Phone size={13} className="text-forest/50" /> {phone.kind}
                   </span>
-                  <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold text-ink">
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-ink">
                     <Lock size={11} className="text-muted/60" /> {phone.masked}
                   </span>
                 </div>
               ))}
-              {(!uniquePhones || uniquePhones.length === 0) && (
-                <div className="rounded-xl border border-line bg-surface px-3 py-2.5 text-[10.5px] font-semibold text-muted">
+              {uniquePhones.length === 0 && (
+                <div className="border border-line bg-paper px-3 py-2.5 text-[11px] font-semibold text-muted">
                   Contact details are only visible on the original marketplace.
                 </div>
               )}
             </div>
 
-            <a href={listingData.url} target="_blank" rel="noopener noreferrer" className="btn-primary mt-4 w-full">
+            <a
+              href={sourceUrl || undefined}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-disabled={!sourceUrl}
+              className="btn-primary mt-4 w-full"
+            >
               Contact on {listingData.sourceLabel} <ArrowUpRight size={14} />
             </a>
-            <p className="mt-2 text-center text-[9px] leading-4 text-muted/70">
+            <p className="mt-2 text-center text-[11px] leading-4 text-muted">
               Trufynd never asks for bank details or advance payments.
             </p>
-          </div>
+          </section>
 
-          <div className="rounded-[1.6rem] border border-line bg-cream p-5">
-            <p className="flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.12em] text-forest">
+          <section className="border border-line bg-cream p-5">
+            <p className="flex items-center gap-2 text-[12px] font-bold uppercase tracking-[0.12em] text-forest">
               <ShieldAlert size={14} /> Before you pay
             </p>
             <ul className="mt-3 space-y-2.5">
@@ -584,29 +671,42 @@ export function ListingPage() {
                 'Match the seller name and phone on the source site.',
                 'Meet in a public place and use a written agreement.',
               ].map((item) => (
-                <li key={item} className="flex items-start gap-2 text-[10.5px] font-semibold leading-4 text-ink/65">
-                  <span className="mt-0.5 grid h-4 w-4 shrink-0 place-items-center rounded-full bg-safe-soft text-safe">
-                    <Check size={9} strokeWidth={3} />
-                  </span>
+                <li key={item} className="flex items-start gap-2 text-[11.5px] font-semibold leading-4 text-ink/65">
+                  <span className="tf-square mt-1.5 h-1.5 w-1.5 shrink-0 bg-gold-deep" />
                   {item}
                 </li>
               ))}
             </ul>
-          </div>
+          </section>
 
-          <div className="rounded-[1.6rem] border border-line bg-cream p-4">
-            <div className="flex items-center justify-between">
+          <section className="border border-line bg-cream p-4">
+            <div className="flex items-center justify-between gap-3">
               <SourceBadge source={listingData.source} />
-              <a href={listingData.url} target="_blank" rel="noopener noreferrer" className="text-[10px] font-extrabold text-forest">
+              <a
+                href={sourceUrl || undefined}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-disabled={!sourceUrl}
+                className="text-[11px] font-bold text-forest"
+              >
                 Open source
               </a>
             </div>
-            <div className="mt-3 space-y-1.5 text-[10px] font-semibold text-muted">
-              <p className="flex justify-between gap-2"><span>Source ad ID</span><span className="font-bold text-ink/70">{listingData.sourceAdId || '—'}</span></p>
-              <p className="flex justify-between gap-2"><span>First seen</span><span className="font-bold text-ink/70">{formatDate(listingData.trackedSince)}</span></p>
-              <p className="flex justify-between gap-2"><span>Last checked</span><span className="font-bold text-ink/70">{timeAgo(listingData.lastChecked)}</span></p>
+            <div className="mt-3 space-y-1.5 text-[11px] font-semibold text-muted">
+              <p className="flex justify-between gap-2">
+                <span>Source ad ID</span>
+                <span className="font-bold text-ink/70">{listingData.sourceAdId || '—'}</span>
+              </p>
+              <p className="flex justify-between gap-2">
+                <span>First seen</span>
+                <span className="font-bold text-ink/70">{formatDate(listingData.trackedSince)}</span>
+              </p>
+              <p className="flex justify-between gap-2">
+                <span>Last checked</span>
+                <span className="font-bold text-ink/70">{timeAgo(listingData.lastChecked)}</span>
+              </p>
             </div>
-          </div>
+          </section>
         </aside>
       </div>
     </div>

@@ -34,16 +34,13 @@ export function Footer() {
           <div>
             <Logo light />
             <p className="mt-4 max-w-xs text-sm leading-6 text-white/60">
-              Pakistan&apos;s listing trust layer. One search across Zameen, PakWheels and OLX — with an
-              explainable fraud check on every ad.
+              One search across Zameen, PakWheels and OLX — with an explainable fraud check on every ad.
             </p>
             <div className="mt-5 flex flex-wrap gap-2">
               {Object.entries(SOURCE_META).map(([key, meta]) => (
-                <span key={key} className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-2.5 py-1.5 text-[10px] font-extrabold text-white/70">
-                  <span className="grid h-4 w-4 place-items-center rounded-full text-[8px] font-black text-white" style={{ background: meta.color }}>
-                    {meta.mark}
-                  </span>
-                  {meta.label}
+                <span key={key} className="inline-flex items-center gap-2 rounded-full border border-white/15 px-2.5 py-1.5">
+                  <img src={meta.markLogoLight} alt="" aria-hidden="true" loading="lazy" className="h-4 w-4 object-contain" />
+                  <span className="text-[11px] font-extrabold text-white/70">{meta.label}</span>
                 </span>
               ))}
             </div>
@@ -51,7 +48,7 @@ export function Footer() {
 
           {COLUMNS.map((col) => (
             <div key={col.title}>
-              <p className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-white/40">{col.title}</p>
+              <p className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-white/60">{col.title}</p>
               <ul className="mt-4 space-y-2.5">
                 {col.links.map((link) => (
                   <li key={link.to + link.label}>
@@ -65,7 +62,7 @@ export function Footer() {
           ))}
 
           <div>
-            <p className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-white/40">Safety first</p>
+            <p className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-white/60">Safety first</p>
             <div className="mt-4 rounded-2xl border border-white/10 bg-white/5 p-4">
               <ShieldCheck size={20} className="text-gold" />
               <p className="mt-2 text-xs leading-5 text-white/65">
@@ -82,15 +79,10 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col gap-3 border-t border-white/10 pt-6 text-[11px] text-white/40 md:flex-row md:items-center md:justify-between">
+        <div className="mt-12 flex flex-col gap-3 border-t border-white/10 pt-6 text-[11px] text-white/60 md:flex-row md:items-center md:justify-between">
           <p>© 2026 Trufynd. Scores are automatic checks, not a guarantee or an accusation.</p>
           <p>FYP by Asar Safdar &amp; Qazi Hammad Ur Rehman · COMSATS University Islamabad, Wah Campus</p>
         </div>
-      </div>
-      <div className="pointer-events-none select-none overflow-hidden">
-        <p className="display -mb-8 translate-y-4 whitespace-nowrap text-center text-[19vw] font-semibold leading-none text-white/[0.035]">
-          trufynd.
-        </p>
       </div>
     </footer>
   );

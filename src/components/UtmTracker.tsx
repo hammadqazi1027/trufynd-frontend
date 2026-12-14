@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { readString, writeString } from '../lib/storage';
 
 /** First-touch UTM + referral capture, stored locally for attribution. */
 export function UtmTracker() {
@@ -11,14 +12,15 @@ export function UtmTracker() {
         if (value) utm[key] = value;
       });
       if (Object.keys(utm).length) {
-        const existing = localStorage.getItem('tf_utm_first_touch');
-        if (!existing) {
-          localStorage.setItem('tf_utm_first_touch', JSON.stringify({ ...utm, landedAt: new Date().toISOString() }));
+        if (!readString('tf_utm_first_touch')) {
+          writeString('tf_utm_first_touch', JSON.stringify({ ...utm, landedAt: new Date().toISOString() }));
         }
-        localStorage.setItem('tf_utm_last_touch', JSON.stringify({ ...utm, seenAt: new Date().toISOString() }));
+        writeString('tf_utm_last_touch', JSON.stringify({ ...utm, seenAt: new Date().toISOString() }));
       }
       const ref = params.get('ref');
-      if (ref) localStorage.setItem('tf_referral_code', ref);
+      if (ref && !readString('tf_referral_code') && /^[A-Za-z0-9_-]{1,40}$/.test(ref)) {
+        writeString('tf_referral_code', ref);
+      }
     } catch {
       // ignore storage restrictions
     }

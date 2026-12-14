@@ -27,24 +27,28 @@ export function ListingGridSkeleton({ count = 6 }: { count?: number }) {
 
 export function DetailSkeleton() {
   return (
-    <div className="container-x py-10">
-      <div className="skeleton h-4 w-48" />
-      <div className="mt-6 grid gap-3 lg:grid-cols-[1.55fr_1fr]">
-        <div className="skeleton aspect-[16/10] rounded-3xl" />
-        <div className="grid grid-cols-2 gap-3">
-          <div className="skeleton aspect-square rounded-3xl" />
-          <div className="skeleton aspect-square rounded-3xl" />
-          <div className="skeleton aspect-square rounded-3xl" />
-          <div className="skeleton aspect-square rounded-3xl" />
-        </div>
+    <div className="mx-auto w-full max-w-[1320px] px-5 py-5 sm:px-8 sm:py-6">
+      <div className="skeleton h-4 w-52" />
+      <div className="skeleton mt-4 h-[300px] w-full lg:h-[420px]" />
+      <div className="mt-5 flex gap-2">
+        <div className="skeleton h-8 w-24" />
+        <div className="skeleton h-8 w-20" />
       </div>
-      <div className="mt-8 grid gap-8 lg:grid-cols-[1.7fr_1fr]">
-        <div className="space-y-4">
-          <div className="skeleton h-10 w-3/4" />
-          <div className="skeleton h-5 w-1/2" />
+      <div className="mt-4 space-y-3">
+        <div className="skeleton h-9 w-3/4" />
+        <div className="skeleton h-5 w-1/2" />
+      </div>
+      <div className="mt-6 grid gap-2 sm:grid-cols-4">
+        {Array.from({ length: 4 }).map((_, index) => (
+          <div key={index} className="skeleton h-20" />
+        ))}
+      </div>
+      <div className="mt-7 grid gap-6 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
+        <div className="space-y-6">
+          <div className="skeleton h-80 w-full" />
           <div className="skeleton h-40 w-full" />
         </div>
-        <div className="skeleton h-80 w-full rounded-3xl" />
+        <div className="skeleton h-96 w-full" />
       </div>
     </div>
   );

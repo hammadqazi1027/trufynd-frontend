@@ -4,6 +4,7 @@ import { ArrowRight, Check, Copy, Gift, Share2, Sparkles, Users } from 'lucide-r
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { cn } from '../lib/format';
+import { readString, writeString } from '../lib/storage';
 
 export function ReferralPage() {
   const { user } = useAuth();
@@ -11,15 +12,11 @@ export function ReferralPage() {
   const [copied, setCopied] = useState(false);
 
   const code = useMemo(() => {
-    try {
-      const saved = localStorage.getItem('tf_referral_code');
-      if (saved) return saved;
-      const generated = `TF-${(user?.name || 'FRIEND').replace(/[^a-z]/gi, '').slice(0, 4).toUpperCase()}${String(Math.floor(1000 + Math.random() * 9000))}`;
-      localStorage.setItem('tf_referral_code', generated);
-      return generated;
-    } catch {
-      return 'TF-FRIEND2026';
-    }
+    const saved = readString('tf_referral_code');
+    if (saved && /^[A-Za-z0-9_-]{1,40}$/.test(saved)) return saved;
+    const generated = `TF-${(user?.name || 'FRIEND').replace(/[^a-z]/gi, '').slice(0, 4).toUpperCase()}${String(Math.floor(1000 + Math.random() * 9000))}`;
+    writeString('tf_referral_code', generated);
+    return generated;
   }, [user?.name]);
 
   const link = `${window.location.origin}/?ref=${encodeURIComponent(code)}`;
@@ -57,7 +54,7 @@ export function ReferralPage() {
             {[['0', 'friends joined'], ['0', 'reward months'], ['—', 'next reward']].map(([value, label]) => (
               <div key={label} className="rounded-2xl border border-line bg-cream p-3.5">
                 <p className="display text-2xl font-semibold">{value}</p>
-                <p className="mt-1 text-[9px] font-extrabold uppercase tracking-[0.12em] text-muted">{label}</p>
+                <p className="mt-1 text-[11px] font-extrabold uppercase tracking-[0.12em] text-muted">{label}</p>
               </div>
             ))}
           </div>
@@ -66,7 +63,7 @@ export function ReferralPage() {
         <div className="card p-5 sm:p-7">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-muted">Your referral code</p>
+              <p className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-muted">Your referral code</p>
               <p className="display mt-1 text-3xl font-semibold tracking-[-0.02em] text-forest">{code}</p>
             </div>
             <span className="grid h-12 w-12 place-items-center rounded-2xl bg-gold-soft text-gold-deep">
@@ -92,17 +89,17 @@ export function ReferralPage() {
           </div>
 
           <div className="mt-5 rounded-2xl bg-paper/80 p-3.5">
-            <p className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-forest">
+            <p className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-[0.12em] text-forest">
               <Sparkles size={12} /> How it works
             </p>
-            <ol className="mt-2 space-y-1.5 text-[10.5px] leading-5 text-muted">
+            <ol className="mt-2 space-y-1.5 text-[11px] leading-5 text-muted">
               <li>1. A friend opens your link and creates an account.</li>
               <li>2. They save their first listing.</li>
               <li>3. You both receive one month of priority alerts.</li>
             </ol>
           </div>
 
-          <p className="mt-3 flex items-center gap-1.5 text-[9px] text-muted/60">
+          <p className="mt-3 flex items-center gap-1.5 text-[11px] text-muted">
             <Users size={11} /> Rewards are applied after the first qualified save. No cash value.
           </p>
         </div>

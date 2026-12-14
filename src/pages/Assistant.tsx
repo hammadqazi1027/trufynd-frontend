@@ -2,30 +2,27 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
-  Bot,
+  ArrowUp,
   Check,
   Copy,
-  Home,
   Loader2,
+  LogOut,
   Menu,
-  MessageSquarePlus,
   Mic,
+  Plus,
   Search,
-  Send,
-  ShieldCheck,
-  Sparkles,
   Trash2,
-  TrendingUp,
   X,
 } from 'lucide-react';
 import type { Listing, SearchResponse } from '../lib/types';
 import { api } from '../lib/api';
-import { cn, formatPKR, initials, timeAgo } from '../lib/format';
+import { cn, formatPKR, initials } from '../lib/format';
 import { BandBadge } from '../components/BandBadge';
 import { Logo } from '../components/Logo';
 import { ThemeToggle } from '../components/ThemeToggle';
 import { useAuth } from '../context/AuthContext';
 import { fallbackPhoto } from '../lib/images';
+import { safeImageUrl } from '../lib/url';
 import { useVoiceInput } from '../lib/voice';
 import { translateToEnglish } from '../lib/translate';
 import { chatIntentReply } from '../lib/chatIntent';
@@ -52,17 +49,22 @@ interface ChatSession {
 const STORAGE = 'tf_chat_sessions_v2';
 const ACTIVE = 'tf_chat_active_v2';
 const DRAFT = 'tf_chat_draft_v2';
+const MAX_SESSIONS = 40;
+const MAX_MESSAGES = 120;
 
 const SUGGESTIONS = [
-  { icon: TrendingUp, title: 'Find a safe house under 5 crore', copy: 'Houses in Islamabad with a Safe trust band' },
-  { icon: Search, title: 'Show me low-risk plots', copy: 'Plots with a strong photo and price check' },
-  { icon: ShieldCheck, title: 'Which ads have buyer reports?', copy: 'Listings with open reports and caution bands' },
-  { icon: Home, title: 'Cars under 40 lakh', copy: 'PakWheels listings ranked by trust score' },
+  { title: 'Find a safe house under 5 crore', copy: 'Houses in Islamabad with a Safe trust band' },
+  { title: 'Show me low-risk plots', copy: 'Plots with a strong photo and price check' },
+  { title: 'Which ads have buyer reports?', copy: 'Listings with open reports and caution bands' },
+  { title: 'Cars under 40 lakh', copy: 'PakWheels listings ranked by trust score' },
 ];
 
-const CATEGORY_CHIPS = ['Houses', 'Plots', 'Flats', 'Cars', 'Commercial'];
-
-const QUICK_ASKS = ['Flats for rent in Islamabad', '3 bed house in F-8 under 5 crore', 'Cars under 40 lakh', 'High risk listings'];
+const QUICK_ASKS = [
+  'Flats for rent in Islamabad',
+  '3 bed house in F-8 under 5 crore',
+  'Cars under 40 lakh',
+  'High risk listings',
+];
 
 function makeId() {
   return `c_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
@@ -73,24 +75,120 @@ function newSession(): ChatSession {
   return { id: makeId(), title: 'New chat', createdAt: now, updatedAt: now, messages: [] };
 }
 
+function isMessage(value: unknown): value is ChatMessage {
+  if (!value || typeof value !== 'object') return false;
+  const message = value as Partial<ChatMessage>;
+  if (
+    typeof message.id !== 'number' ||
+    !Number.isFinite(message.id) ||
+    (message.role !== 'user' && message.role !== 'assistant') ||
+    typeof message.text !== 'string'
+  ) {
+    return false;
+  }
+  if (message.translation !== undefined && typeof message.translation !== 'string') return false;
+  if (message.query !== undefined && typeof message.query !== 'string') return false;
+  if (
+    message.chips !== undefined &&
+    (!Array.isArray(message.chips) ||
+      !message.chips.every(
+        (chip) =>
+          chip &&
+          typeof chip === 'object' &&
+          typeof (chip as { key?: unknown }).key === 'string' &&
+          typeof (chip as { label?: unknown }).label === 'string',
+      ))
+  ) {
+    return false;
+  }
+  if (
+    message.items !== undefined &&
+    (!Array.isArray(message.items) ||
+      !message.items.every(
+        (item) =>
+          item &&
+          typeof item === 'object' &&
+          typeof (item as { uid?: unknown }).uid === 'string' &&
+          typeof (item as { title?: unknown }).title === 'string',
+      ))
+  ) {
+    return false;
+  }
+  return true;
+}
+
+function isSession(value: unknown): value is ChatSession {
+  if (!value || typeof value !== 'object') return false;
+  const session = value as Partial<ChatSession>;
+  return (
+    typeof session.id === 'string' &&
+    typeof session.title === 'string' &&
+    typeof session.createdAt === 'string' &&
+    typeof session.updatedAt === 'string' &&
+    Array.isArray(session.messages) &&
+    session.messages.every(isMessage)
+  );
+}
+
 function loadSessions(): ChatSession[] {
   try {
-    const raw = localStorage.getItem(STORAGE);
+    const raw = window.localStorage.getItem(STORAGE);
     if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .filter(isSession)
+      .slice(0, MAX_SESSIONS)
+      .map((session) => ({ ...session, messages: session.messages.slice(-MAX_MESSAGES) }));
   } catch {
     return [];
   }
 }
 
-function relative(value: string) {
-  return timeAgo(value);
+function saveSessions(sessions: ChatSession[]) {
+  const trimmed = sessions.slice(0, MAX_SESSIONS);
+  try {
+    window.localStorage.setItem(STORAGE, JSON.stringify(trimmed));
+  } catch {
+    try {
+      window.localStorage.setItem(STORAGE, JSON.stringify(trimmed.slice(0, 10)));
+    } catch {
+      // storage unavailable or full
+    }
+  }
+}
+
+function groupSessions(sessions: ChatSession[]) {
+  const now = new Date();
+  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const startOfYesterday = startOfToday - 86_400_000;
+  const startOfWeek = startOfToday - 6 * 86_400_000;
+  const groups: Array<{ label: string; items: ChatSession[] }> = [
+    { label: 'Today', items: [] },
+    { label: 'Yesterday', items: [] },
+    { label: 'Previous 7 days', items: [] },
+    { label: 'Older', items: [] },
+  ];
+  for (const session of sessions) {
+    const time = new Date(session.updatedAt).getTime();
+    if (time >= startOfToday) groups[0].items.push(session);
+    else if (time >= startOfYesterday) groups[1].items.push(session);
+    else if (time >= startOfWeek) groups[2].items.push(session);
+    else groups[3].items.push(session);
+  }
+  return groups.filter((group) => group.items.length > 0);
+}
+
+function greetingFor(name?: string) {
+  const hour = new Date().getHours();
+  const part = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
+  const first = name?.trim().split(/\s+/)[0];
+  return first ? `${part}, ${first}` : 'How can I help you today?';
 }
 
 export function AssistantPage() {
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
   const [sessions, setSessions] = useState<ChatSession[]>([]);
   const [activeId, setActiveId] = useState('');
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -107,41 +205,63 @@ export function AssistantPage() {
     const stored = loadSessions();
     if (stored.length) {
       setSessions(stored);
-      const savedActive = localStorage.getItem(ACTIVE);
-      setActiveId(stored.some((s) => s.id === savedActive) ? savedActive! : stored[0].id);
+      let savedActive: string | null = null;
+      try {
+        savedActive = window.localStorage.getItem(ACTIVE);
+      } catch {
+        savedActive = null;
+      }
+      setActiveId(stored.some((session) => session.id === savedActive) ? savedActive! : stored[0].id);
     } else {
       const session = newSession();
       setSessions([session]);
       setActiveId(session.id);
     }
-    setDraft(localStorage.getItem(DRAFT) || '');
+    try {
+      setDraft(window.localStorage.getItem(DRAFT) || '');
+    } catch {
+      setDraft('');
+    }
   }, []);
 
   useEffect(() => {
     if (!sessions.length) return;
-    localStorage.setItem(STORAGE, JSON.stringify(sessions));
+    saveSessions(sessions);
   }, [sessions]);
 
   useEffect(() => {
-    if (activeId) localStorage.setItem(ACTIVE, activeId);
+    if (!activeId) return;
+    try {
+      window.localStorage.setItem(ACTIVE, activeId);
+    } catch {
+      // ignore
+    }
   }, [activeId]);
 
   useEffect(() => {
-    localStorage.setItem(DRAFT, draft);
+    try {
+      window.localStorage.setItem(DRAFT, draft);
+    } catch {
+      // ignore
+    }
   }, [draft]);
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
   }, [sessions, activeId, sending]);
 
-  const active = sessions.find((s) => s.id === activeId) || sessions[0];
+  const active = sessions.find((session) => session.id === activeId) || sessions[0];
   const messages = active?.messages || [];
+
   const filtered = useMemo(() => {
     const q = chatSearch.trim().toLowerCase();
     return [...sessions]
       .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
-      .filter((s) => !q || s.title.toLowerCase().includes(q));
+      .filter((session) => !q || session.title.toLowerCase().includes(q));
   }, [sessions, chatSearch]);
+
+  const grouped = useMemo(() => groupSessions(filtered), [filtered]);
+  const greeting = useMemo(() => greetingFor(user?.name), [user?.name]);
 
   const createChat = () => {
     const session = newSession();
@@ -154,7 +274,7 @@ export function AssistantPage() {
 
   const removeChat = (id: string) => {
     setSessions((prev) => {
-      const next = prev.filter((s) => s.id !== id);
+      const next = prev.filter((session) => session.id !== id);
       if (!next.length) {
         const session = newSession();
         setActiveId(session.id);
@@ -167,7 +287,13 @@ export function AssistantPage() {
   };
 
   const updateActive = (updater: (session: ChatSession) => ChatSession) => {
-    setSessions((prev) => prev.map((session) => (session.id === activeId ? updater(session) : session)));
+    setSessions((prev) =>
+      prev.map((session) => {
+        if (session.id !== activeId) return session;
+        const next = updater(session);
+        return { ...next, messages: next.messages.slice(-MAX_MESSAGES) };
+      }),
+    );
   };
 
   const send = async (value = draft, sourceLang: 'en' | 'ur' = 'en') => {
@@ -274,319 +400,318 @@ export function AssistantPage() {
     }
   };
 
+  const signOut = async () => {
+    await logout();
+    navigate('/');
+  };
+
   return (
-    <div className="flex h-screen flex-col overflow-hidden bg-paper">
-      <header className="flex h-16 shrink-0 items-center justify-between border-b border-line bg-cream px-4 sm:px-6">
-        <div className="flex items-center gap-3">
-          <Logo />
-          <span className="hidden h-6 w-px bg-line sm:block" />
-          <span className="hidden text-[11px] font-extrabold text-muted sm:block">Agent Trufynd</span>
-        </div>
-        <div className="flex items-center gap-2">
-          <Link to="/search" className="hidden rounded-full px-3 py-2 text-[11px] font-extrabold text-ink/60 hover:bg-paper hover:text-ink sm:block">
-            Explore listings
-          </Link>
-          <ThemeToggle />
-          {user ? (
-            <Link to="/watchlist" className="flex items-center gap-2 rounded-full border border-line bg-paper py-1 pl-1 pr-2.5">
-              <span className="grid h-7 w-7 place-items-center rounded-full bg-forest text-[9px] font-black text-white">{initials(user.name)}</span>
-              <span className="hidden max-w-[80px] truncate text-[10px] font-extrabold sm:block">{user.name.split(' ')[0]}</span>
-            </Link>
-          ) : (
-            <Link to="/login" className="btn-primary btn-sm">Sign in</Link>
-          )}
-        </div>
-      </header>
-
-      <div className="flex min-h-0 flex-1">
-        {/* Sidebar */}
-        <aside
-          className={cn(
-            'fixed inset-y-0 left-0 z-[80] flex h-full w-[286px] -translate-x-full flex-col border-r border-line bg-cream p-4 transition-transform lg:static lg:translate-x-0',
-            sidebarOpen && 'translate-x-0',
-          )}
-        >
-          <div className="flex items-center justify-between">
-            <Link to="/" className="flex items-center gap-2">
-              <span className="grid h-9 w-9 place-items-center rounded-xl bg-forest text-white">
-                <Bot size={17} />
-              </span>
-              <span className="text-[14px] font-extrabold">My Chats</span>
-            </Link>
-            <button type="button" onClick={() => setSidebarOpen(false)} className="grid h-8 w-8 place-items-center rounded-full hover:bg-paper lg:hidden" aria-label="Close chats">
-              <X size={16} />
-            </button>
+    <div className="flat-page flex h-screen overflow-hidden bg-cream text-ink">
+      <aside
+        className={cn(
+          'fixed inset-y-0 left-0 z-[80] flex h-full w-[272px] -translate-x-full flex-col border-r border-line/70 bg-paper transition-transform lg:static lg:translate-x-0',
+          sidebarOpen && 'translate-x-0',
+        )}
+      >
+        <div className="flex items-center justify-between px-4 pb-2 pt-4">
+          <div className="flex items-center gap-2.5">
+            <Logo />
+            <span className="border-l border-line/80 pl-2.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">
+              Agent
+            </span>
           </div>
-
-          <div className="relative mt-5">
-            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
-            <input
-              value={chatSearch}
-              onChange={(event) => setChatSearch(event.target.value)}
-              placeholder="Search chats"
-              className="field py-2.5 pl-9 text-[11px]"
-              aria-label="Search chats"
-            />
-          </div>
-
-          <div className="mt-5 flex items-center justify-between">
-            <p className="text-[9px] font-extrabold uppercase tracking-[0.16em] text-muted">Chats</p>
-            <span className="text-[9px] font-bold text-muted/50">{filtered.length}</span>
-          </div>
-
-          <div className="mt-2 flex-1 space-y-1 overflow-y-auto pr-1">
-            {filtered.map((session) => (
-              <div key={session.id} className="group relative">
-                <button
-                  type="button"
-                  onClick={() => { setActiveId(session.id); setSidebarOpen(false); }}
-                  className={cn(
-                    'w-full rounded-xl px-3 py-2.5 pr-8 text-left transition',
-                    session.id === activeId ? 'bg-mint-soft text-forest' : 'hover:bg-paper',
-                  )}
-                >
-                  <p className="truncate text-[11px] font-extrabold">{session.title}</p>
-                  <p className="mt-0.5 text-[9px] font-semibold text-muted">{relative(session.updatedAt)}</p>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setDeleteId(session.id)}
-                  className="absolute right-1 top-1/2 hidden -translate-y-1/2 rounded-full p-1.5 text-muted hover:bg-risk-soft hover:text-risk group-hover:block"
-                  aria-label={`Delete ${session.title}`}
-                >
-                  <Trash2 size={12} />
-                </button>
-              </div>
-            ))}
-            {filtered.length === 0 && (
-              <p className="rounded-xl bg-paper px-3 py-4 text-center text-[10px] font-semibold text-muted">
-                No chats match “{chatSearch}”.
-              </p>
-            )}
-          </div>
-
-          <button type="button" onClick={createChat} className="btn-primary mt-3 w-full py-3">
-            <MessageSquarePlus size={15} /> New chat
+          <button
+            type="button"
+            onClick={() => setSidebarOpen(false)}
+            className="grid h-8 w-8 place-items-center text-muted transition hover:bg-cream hover:text-ink lg:hidden"
+            aria-label="Close chats"
+          >
+            <X size={16} />
           </button>
-          <p className="mt-2 text-center text-[8.5px] font-semibold text-muted/50">
+        </div>
+
+        <div className="px-3 pt-2">
+          <button
+            type="button"
+            onClick={createChat}
+            className="flex w-full items-center gap-2 px-3 py-2.5 text-[13px] font-semibold text-ink transition hover:bg-cream"
+          >
+            <Plus size={16} /> New chat
+          </button>
+        </div>
+
+        <div className="relative px-3 pt-1">
+          <Search size={14} className="pointer-events-none absolute left-6 top-1/2 -translate-y-1/2 text-muted" />
+          <input
+            value={chatSearch}
+            onChange={(event) => setChatSearch(event.target.value)}
+            placeholder="Search chats"
+            className="w-full border border-line/80 bg-cream py-2 pl-9 pr-3 text-[12px] font-medium text-ink outline-none placeholder:text-muted focus:border-forest/30"
+            aria-label="Search chats"
+          />
+        </div>
+
+        <div className="mt-4 flex-1 overflow-y-auto px-2 pb-2">
+          {grouped.map((group) => (
+            <div key={group.label} className="mb-4">
+              <p className="px-3 pb-1.5 text-[11px] font-semibold text-muted">{group.label}</p>
+              <div className="space-y-0.5">
+                {group.items.map((session) => (
+                  <div key={session.id} className="group relative">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setActiveId(session.id);
+                        setSidebarOpen(false);
+                      }}
+                      className={cn(
+                        'w-full truncate px-3 py-2 pr-9 text-left text-[13px] transition',
+                        session.id === activeId ? 'bg-cream text-ink' : 'text-ink/70 hover:bg-cream/70',
+                      )}
+                    >
+                      {session.title}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setDeleteId(session.id)}
+                      className="absolute right-1.5 top-1/2 hidden -translate-y-1/2 p-1.5 text-muted transition hover:bg-cream hover:text-risk group-hover:block"
+                      aria-label={`Delete ${session.title}`}
+                    >
+                      <Trash2 size={12} />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+          {grouped.length === 0 && (
+            <p className="px-3 py-4 text-[12px] leading-5 text-muted">
+              No chats match “{chatSearch}”.
+            </p>
+          )}
+        </div>
+
+        <div className="border-t border-line/70 p-3">
+          {user ? (
+            <div className="flex items-center gap-2">
+              <Link to="/watchlist" className="flex min-w-0 flex-1 items-center gap-2.5 px-1 py-1 transition hover:bg-cream">
+                <span className="grid h-8 w-8 shrink-0 place-items-center bg-forest text-[11px] font-semibold text-white">
+                  {initials(user.name)}
+                </span>
+                <span className="min-w-0">
+                  <span className="block truncate text-[12px] font-semibold">{user.name}</span>
+                  <span className="block truncate text-[11px] text-muted">{user.email}</span>
+                </span>
+              </Link>
+              <button
+                type="button"
+                onClick={signOut}
+                className="grid h-8 w-8 shrink-0 place-items-center text-muted transition hover:bg-cream hover:text-risk"
+                aria-label="Sign out"
+              >
+                <LogOut size={14} />
+              </button>
+            </div>
+          ) : (
+            <Link to="/login" className="btn-primary w-full py-2.5 text-[12px]">Sign in</Link>
+          )}
+          <p className="mt-2 px-1 text-[11px] text-muted">
             {sessions.length} chat{sessions.length === 1 ? '' : 's'} saved on this device
           </p>
-        </aside>
+        </div>
+      </aside>
 
-        {sidebarOpen && (
-          <button type="button" onClick={() => setSidebarOpen(false)} className="fixed inset-0 z-[75] bg-forest-deep/45 lg:hidden" aria-label="Close chat sidebar" />
-        )}
+      {sidebarOpen && (
+        <button
+          type="button"
+          onClick={() => setSidebarOpen(false)}
+          className="fixed inset-0 z-[75] bg-forest-deep/40 backdrop-blur-sm lg:hidden"
+          aria-label="Close chat sidebar"
+        />
+      )}
 
-        {/* Main */}
-        <section className="flex min-w-0 flex-1 flex-col">
-          <div className="flex items-center justify-between border-b border-line bg-cream/80 px-4 py-3 backdrop-blur sm:px-6">
-            <div className="flex items-center gap-2">
-              <button type="button" onClick={() => setSidebarOpen(true)} className="grid h-8 w-8 place-items-center rounded-full border border-line lg:hidden" aria-label="Open chats">
-                <Menu size={15} />
-              </button>
-              <div>
-                <p className="text-[10px] font-extrabold uppercase tracking-[0.15em] text-muted">Conversational search</p>
-                <p className="text-[13px] font-extrabold">{active?.title || 'New chat'}</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="hidden items-center gap-1.5 rounded-full bg-safe-soft px-2.5 py-1.5 text-[9px] font-extrabold text-safe-deep sm:inline-flex">
-                <span className="h-1.5 w-1.5 rounded-full bg-safe" /> Live index
-              </span>
-              <button type="button" onClick={createChat} className="btn-outline btn-sm">
-                <MessageSquarePlus size={13} /> New
-              </button>
-            </div>
+      <section className="flex min-w-0 flex-1 flex-col bg-cream">
+        <header className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-line/60 px-4 sm:px-6">
+          <div className="flex min-w-0 items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setSidebarOpen(true)}
+              className="grid h-9 w-9 place-items-center border border-line/80 bg-cream text-muted transition hover:text-ink lg:hidden"
+              aria-label="Open chats"
+            >
+              <Menu size={16} />
+            </button>
+            <p className="truncate text-[13px] font-semibold">
+              {active?.messages.length ? active.title : 'Agent Trufynd'}
+            </p>
           </div>
+          <div className="flex items-center gap-2">
+            <Link
+              to="/search"
+              className="hidden px-2 py-1.5 text-[12px] font-medium text-muted transition hover:text-ink sm:inline"
+            >
+              Explore listings
+            </Link>
+            <ThemeToggle />
+          </div>
+        </header>
 
-          <div className="flex-1 overflow-y-auto px-4 pb-4 pt-6 sm:px-8">
-            {messages.length === 0 ? (
-              <div className="mx-auto flex max-w-3xl flex-col items-center pt-4 text-center sm:pt-10">
-                <span className="grid h-20 w-20 place-items-center rounded-full border border-line bg-cream shadow-soft">
-                  <span className="grid h-12 w-12 place-items-center rounded-full bg-forest text-white">
-                    <ShieldCheck size={23} />
-                  </span>
-                </span>
-                <h1 className="display mt-5 text-3xl font-semibold sm:text-[38px]">How can I help you today?</h1>
-                <p className="mt-2 max-w-lg text-[12px] leading-6 text-muted">
-                  I&apos;m your Trufynd assistant. I can search Zameen, PakWheels and OLX, explain a trust score, and
-                  find safer listings by city, sector, type or budget.
-                </p>
+        <div className="flex-1 overflow-y-auto">
+          {messages.length === 0 ? (
+            <div className="mx-auto flex min-h-full w-full max-w-[760px] flex-col items-center justify-center px-4 py-10 text-center sm:px-6">
+              <h1 className="display max-w-[620px] text-[34px] font-semibold leading-[1.15] tracking-[-0.03em] sm:text-[42px]">
+                {greeting}
+              </h1>
+              <p className="mt-3 max-w-[520px] text-[14px] leading-6 text-muted">
+                Search Zameen, PakWheels and OLX, read a trust report, or find safer listings by city, sector, type or
+                budget.
+              </p>
 
-                <div className="mt-7 w-full rounded-2xl border border-line bg-cream p-3 text-left shadow-soft">
-                  <div className="flex items-center gap-1.5 px-1 text-[9px] font-extrabold uppercase tracking-[0.14em] text-muted">
-                    <TrendingUp size={11} className="text-gold-deep" /> Trending searches
-                    <span className="ml-auto normal-case tracking-normal text-muted/50">Click to ask</span>
-                  </div>
-                  <div className="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-                    {QUICK_ASKS.map((ask) => (
-                      <button
-                        key={ask}
-                        type="button"
-                        onClick={() => send(ask)}
-                        className="rounded-xl border border-line bg-surface px-2.5 py-2 text-left text-[10px] font-bold leading-4 text-ink/70 transition hover:border-forest/25 hover:text-forest"
-                      >
-                        <span className="text-forest">#</span> {ask}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="mt-3 grid w-full gap-2 sm:grid-cols-2">
-                  {SUGGESTIONS.map((item) => {
-                    const Icon = item.icon;
-                    return (
-                      <button
-                        key={item.title}
-                        type="button"
-                        onClick={() => send(item.title)}
-                        className="flex items-start gap-3 rounded-2xl border border-line bg-cream p-3.5 text-left transition hover:-translate-y-0.5 hover:border-forest/20 hover:shadow-soft"
-                      >
-                        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-mint-soft text-forest">
-                          <Icon size={16} />
-                        </span>
-                        <span>
-                          <span className="block text-[11.5px] font-extrabold">{item.title}</span>
-                          <span className="mt-0.5 block text-[9.5px] leading-4 text-muted">{item.copy}</span>
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                <div className="mt-3 flex flex-wrap justify-center gap-1.5">
-                  {CATEGORY_CHIPS.map((chip) => (
-                    <button
-                      key={chip}
-                      type="button"
-                      onClick={() => send(`${chip.toLowerCase()} in Islamabad`)}
-                      className="rounded-full border border-line bg-cream px-3 py-1.5 text-[9.5px] font-bold text-ink/60 transition hover:border-forest/25 hover:text-forest"
-                    >
-                      {chip}
-                    </button>
-                  ))}
-                </div>
+              <div className="mt-8 grid w-full max-w-[640px] gap-2 sm:grid-cols-2">
+                {SUGGESTIONS.map((item) => (
+                  <button
+                    key={item.title}
+                    type="button"
+                    onClick={() => send(item.title)}
+                    className="border border-line/80 bg-paper/60 p-4 text-left transition hover:bg-paper"
+                  >
+                    <span className="block text-[13px] font-semibold">{item.title}</span>
+                    <span className="mt-1 block text-[11.5px] leading-5 text-muted">{item.copy}</span>
+                  </button>
+                ))}
               </div>
-            ) : (
-              <div className="mx-auto max-w-3xl space-y-4">
-                {messages.map((message) => (
-                  <div key={message.id} className={cn('flex', message.role === 'user' ? 'justify-end' : 'justify-start')}>
-                    <div className={cn('max-w-[92%]', message.role === 'user' && 'max-w-[80%]')}>
-                      <div
-                        className={cn(
-                          'group relative rounded-2xl px-4 py-3 text-[12px] leading-6',
-                          message.role === 'user'
-                            ? 'rounded-br-md bg-forest text-white'
-                            : 'rounded-bl-md border border-line bg-cream text-ink/80',
-                        )}
-                      >
+
+              <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
+                <span className="text-[11px] text-muted">Try</span>
+                {QUICK_ASKS.map((ask) => (
+                  <button
+                    key={ask}
+                    type="button"
+                    onClick={() => send(ask)}
+                    className="border border-line/70 px-2.5 py-1.5 text-[11px] font-medium text-muted transition hover:bg-paper hover:text-ink"
+                  >
+                    {ask}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <div className="mx-auto w-full max-w-[760px] space-y-7 px-4 py-8 sm:px-6">
+              {messages.map((message) => (
+                <div key={message.id} className={cn('flex', message.role === 'user' ? 'justify-end' : 'justify-start')}>
+                  <div className={cn('min-w-0', message.role === 'user' ? 'max-w-[82%]' : 'w-full')}>
+                    {message.role === 'user' ? (
+                      <div className="bg-paper px-4 py-2.5 text-[14px] leading-6 text-ink">
                         {message.text}
-                        {message.role === 'user' && message.translation && (
-                          <span className="mt-1 block border-t border-white/15 pt-1 text-[9px] font-semibold leading-4 text-white/55">
+                        {message.translation && (
+                          <span className="mt-1 block border-t border-line/70 pt-1 text-[11px] text-muted">
                             Translated: {message.translation}
                           </span>
                         )}
-                        {message.role === 'assistant' && (
-                          <button
-                            type="button"
-                            onClick={() => copy(message)}
-                            className="absolute right-2 top-2 rounded-full p-1.5 text-muted opacity-0 transition hover:bg-paper group-hover:opacity-100"
-                            aria-label="Copy response"
-                          >
-                            {copiedId === message.id ? <Check size={12} className="text-safe" /> : <Copy size={12} />}
-                          </button>
+                      </div>
+                    ) : (
+                      <div className="group relative">
+                        <p className="whitespace-pre-line pr-8 text-[14px] leading-7 text-ink">{message.text}</p>
+                        <button
+                          type="button"
+                          onClick={() => copy(message)}
+                          className="absolute right-0 top-0 grid h-7 w-7 place-items-center border border-line/70 bg-cream text-muted opacity-0 transition hover:text-ink group-hover:opacity-100"
+                          aria-label="Copy response"
+                        >
+                          {copiedId === message.id ? <Check size={12} className="text-safe" /> : <Copy size={12} />}
+                        </button>
+
+                        {message.chips && message.chips.length > 0 && (
+                          <div className="mt-2.5 flex flex-wrap gap-1.5">
+                            {message.chips.map((chip, index) => (
+                              <span
+                                key={`${chip.key}-${index}`}
+                                className="border border-line/70 bg-paper px-2 py-1 text-[11px] font-medium text-muted"
+                              >
+                                {chip.label}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+
+                        {message.items && message.items.length > 0 && (
+                          <div className="mt-3 space-y-1.5">
+                            {message.items.map((item) => (
+                              <Link
+                                key={item.uid}
+                                to={`/listing/${item.uid}`}
+                                className="flex items-center gap-3 border border-line/80 bg-surface p-2.5 transition hover:border-forest/25 hover:bg-cream"
+                              >
+                                <img
+                                  src={safeImageUrl(item.cover) || fallbackPhoto(item.group)}
+                                  alt=""
+                                  className="h-12 w-16 shrink-0 bg-paper object-cover"
+                                  onError={(event) => {
+                                    event.currentTarget.src = fallbackPhoto(item.group);
+                                  }}
+                                />
+                                <span className="min-w-0 flex-1">
+                                  <span className="block truncate text-[12.5px] font-semibold">{item.title}</span>
+                                  <span className="mt-0.5 block text-[11.5px] text-muted">
+                                    {formatPKR(item.price, { purpose: item.purpose })}
+                                  </span>
+                                </span>
+                                <BandBadge band={item.band} score={item.score} size="xs" />
+                              </Link>
+                            ))}
+                            <button
+                              type="button"
+                              onClick={() => navigate(`/search?q=${encodeURIComponent(message.query || '')}`)}
+                              className="inline-flex items-center gap-1 pt-1 text-[12px] font-semibold text-ink transition hover:text-gold"
+                            >
+                              Open all results <ArrowRight size={12} />
+                            </button>
+                          </div>
                         )}
                       </div>
-
-                      {message.chips && message.chips.length > 0 && (
-                        <div className="mt-1.5 flex flex-wrap gap-1">
-                          {message.chips.map((chip, index) => (
-                            <span key={`${chip.key}-${index}`} className="rounded-full bg-mint-soft px-2 py-1 text-[9px] font-bold text-forest">
-                              {chip.label}
-                            </span>
-                          ))}
-                        </div>
-                      )}
-
-                      {message.items && message.items.length > 0 && (
-                        <div className="mt-2 space-y-1.5">
-                          {message.items.map((item) => (
-                            <Link
-                              key={item.uid}
-                              to={`/listing/${item.uid}`}
-                              className="flex items-center gap-2 rounded-xl border border-line bg-cream p-2 transition hover:border-forest/25 hover:shadow-soft"
-                            >
-                              <img
-                                src={item.cover}
-                                alt=""
-                                className="h-12 w-16 shrink-0 rounded-lg object-cover"
-                                onError={(event) => { event.currentTarget.src = fallbackPhoto(item.group); }}
-                              />
-                              <span className="min-w-0 flex-1">
-                                <span className="block truncate text-[10.5px] font-extrabold">{item.title}</span>
-                                <span className="mt-0.5 block text-[9.5px] font-bold text-forest">{formatPKR(item.price, { purpose: item.purpose })}</span>
-                              </span>
-                              <BandBadge band={item.band} score={item.score} size="xs" />
-                            </Link>
-                          ))}
-                          <button
-                            type="button"
-                            onClick={() => navigate(`/search?q=${encodeURIComponent(message.query || '')}`)}
-                            className="inline-flex items-center gap-1 pt-1 text-[10px] font-extrabold text-forest hover:underline"
-                          >
-                            Open all results <ArrowRight size={11} />
-                          </button>
-                        </div>
-                      )}
-                    </div>
+                    )}
                   </div>
-                ))}
+                </div>
+              ))}
 
-                {sending && (
-                  <div className="flex justify-start">
-                    <div className="flex items-center gap-2 rounded-2xl rounded-bl-md border border-line bg-cream px-3.5 py-3">
-                      <Loader2 size={13} className="animate-spin text-forest" />
-                      <span className="text-[10.5px] font-semibold text-muted">Checking the live index…</span>
-                    </div>
+              {sending && (
+                <div className="flex justify-start">
+                  <div className="flex items-center gap-2 text-[12px] text-muted">
+                    <Loader2 size={14} className="animate-spin" />
+                    Searching the live index…
                   </div>
-                )}
-                <div ref={endRef} />
-              </div>
-            )}
-          </div>
+                </div>
+              )}
+              <div ref={endRef} />
+            </div>
+          )}
+        </div>
 
-          <div className="border-t border-line bg-cream px-4 py-3 sm:px-6">
-            {(voice.listening || voice.interim || voice.error) && (
-              <div className="mx-auto mb-2 max-w-3xl px-1">
-                {voice.error ? (
-                  <p className="text-[9.5px] font-bold leading-4 text-risk-deep">{voice.error}</p>
-                ) : (
-                  <p className="text-[9.5px] font-semibold leading-4 text-muted">
-                    <span className="inline-flex items-center gap-1 text-forest">
-                      <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-risk" />
-                      Listening in {lang === 'ur' ? 'Urdu' : 'English'}
-                    </span>
-                    {voice.interim ? ` · ${voice.interim}` : ' · speak now'}
-                  </p>
-                )}
-              </div>
-            )}
-            <form
-              onSubmit={(event) => { event.preventDefault(); send(draft, lang); }}
-              className="mx-auto flex max-w-3xl items-end gap-2 rounded-2xl border border-line bg-surface p-2 shadow-soft focus-within:border-forest/30"
-            >
-              <button
-                type="button"
-                onClick={() => {
-                  voice.stop();
-                  setLang((value) => (value === 'en' ? 'ur' : 'en'));
-                }}
-                className="mb-1.5 shrink-0 rounded-full border border-line px-2 py-1 text-[9px] font-extrabold text-muted transition hover:border-forest/25 hover:text-forest"
-                aria-label={lang === 'en' ? 'Switch voice input to Urdu' : 'Switch voice input to English'}
-              >
-                {lang === 'en' ? 'EN' : 'اردو'}
-              </button>
-              <Sparkles size={15} className="mb-2.5 ml-1 shrink-0 text-forest/50" />
+        <div className="shrink-0 bg-cream px-4 pb-4 pt-2 sm:px-6">
+          {(voice.listening || voice.interim || voice.error) && (
+            <div className="mx-auto mb-2 w-full max-w-[760px]">
+              {voice.error ? (
+                <p className="text-[11px] font-semibold leading-4 text-risk-deep">{voice.error}</p>
+              ) : (
+                <p className="text-[11px] leading-4 text-muted">
+                  <span className="inline-flex items-center gap-1.5 text-ink">
+                    <span className="h-1.5 w-1.5 animate-pulse bg-risk" />
+                    Listening in {lang === 'ur' ? 'Urdu' : 'English'}
+                  </span>
+                  {voice.interim ? ` · ${voice.interim}` : ' · speak now'}
+                </p>
+              )}
+            </div>
+          )}
+
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              void send(draft, lang);
+            }}
+            className="mx-auto w-full max-w-[760px]"
+          >
+            <div className="border border-line bg-surface px-3 pb-2.5 pt-3 shadow-soft focus-within:border-forest/30">
               <textarea
                 ref={textareaRef}
                 value={draft}
@@ -594,46 +719,73 @@ export function AssistantPage() {
                 onKeyDown={(event) => {
                   if (event.key === 'Enter' && !event.shiftKey) {
                     event.preventDefault();
-                    send(draft, lang);
+                    void send(draft, lang);
                   }
                 }}
                 rows={1}
-                placeholder={lang === 'ur' ? 'اردو میں پوچھیں…' : 'Ask for a listing, city, sector or budget…'}
-                className="max-h-28 min-h-[36px] flex-1 resize-none bg-transparent px-1 py-2 text-[12px] font-semibold outline-none placeholder:font-medium placeholder:text-muted/55"
+                maxLength={500}
+                placeholder={lang === 'ur' ? 'اردو میں پوچھیں…' : 'How can I help you today?'}
+                className="max-h-40 min-h-[44px] w-full resize-none bg-transparent px-1 text-[14px] leading-6 text-ink outline-none placeholder:text-muted"
                 aria-label="Message Agent Trufynd"
               />
-              <button
-                type="button"
-                onClick={voice.start}
-                className={cn(
-                  'mb-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-full transition',
-                  voice.listening ? 'animate-pulse bg-risk text-white' : 'bg-mint-soft text-forest hover:bg-mint',
-                )}
-                aria-label={voice.listening ? 'Stop voice input' : 'Speak your search'}
-              >
-                <Mic size={15} />
-              </button>
-              <button
-                type="submit"
-                disabled={!draft.trim() || sending}
-                className="mb-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-full bg-forest text-white transition hover:bg-forest-deep disabled:opacity-40"
-                aria-label="Send message"
-              >
-                <Send size={15} />
-              </button>
-            </form>
-          </div>
-        </section>
-      </div>
+              <div className="mt-2 flex items-center justify-between gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    voice.stop();
+                    setLang((value) => (value === 'en' ? 'ur' : 'en'));
+                  }}
+                  className="px-2 py-1.5 text-[11px] font-semibold text-muted transition hover:bg-paper hover:text-ink"
+                  aria-label={lang === 'en' ? 'Switch voice input to Urdu' : 'Switch voice input to English'}
+                >
+                  {lang === 'en' ? 'EN' : 'اردو'}
+                </button>
+                <div className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={voice.start}
+                    className={cn(
+                      'grid h-9 w-9 place-items-center transition',
+                      voice.listening ? 'animate-pulse bg-risk text-white' : 'text-muted hover:bg-paper hover:text-ink',
+                    )}
+                    aria-label={voice.listening ? 'Stop voice input' : 'Speak your search'}
+                  >
+                    <Mic size={16} />
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={!draft.trim() || sending}
+                    className="grid h-9 w-9 place-items-center bg-[#B85C3F] text-white transition hover:bg-[#A34F34] disabled:opacity-40"
+                    aria-label="Send message"
+                  >
+                    <ArrowUp size={16} />
+                  </button>
+                </div>
+              </div>
+            </div>
+            <p className="mt-2 text-center text-[11px] leading-4 text-muted">
+              Agent Trufynd can make mistakes. Check the original listing before you pay.
+            </p>
+          </form>
+        </div>
+      </section>
 
       {deleteId && (
-        <div className="fixed inset-0 z-[90] grid place-items-center bg-forest-deep/45 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-sm rounded-[1.5rem] border border-line bg-cream p-5 shadow-lift">
-            <p className="text-sm font-extrabold">Delete this chat?</p>
-            <p className="mt-1 text-[11px] leading-5 text-muted">This removes the conversation from this device. It cannot be undone.</p>
-            <div className="mt-4 flex gap-2">
+        <div className="fixed inset-0 z-[90] grid place-items-center bg-forest-deep/40 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-sm border border-line bg-cream p-5 shadow-lift">
+            <p className="text-[14px] font-semibold">Delete this chat?</p>
+            <p className="mt-1.5 text-[12px] leading-5 text-muted">
+              This removes the conversation from this device. It cannot be undone.
+            </p>
+            <div className="mt-5 flex gap-2">
               <button type="button" onClick={() => setDeleteId(null)} className="btn-outline flex-1">Cancel</button>
-              <button type="button" onClick={() => removeChat(deleteId)} className="btn bg-risk px-4 py-3 text-white hover:bg-risk-deep">Delete chat</button>
+              <button
+                type="button"
+                onClick={() => removeChat(deleteId)}
+                className="btn flex-1 bg-risk text-white hover:bg-risk-deep"
+              >
+                Delete chat
+              </button>
             </div>
           </div>
         </div>

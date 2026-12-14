@@ -15,7 +15,17 @@ export function Layout() {
   const authPage = ['/login', '/register', '/verify', '/welcome'].includes(pathname);
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <div
+      className={`flex min-h-screen flex-col${
+        pathname === '/' ||
+        pathname === '/search' ||
+        pathname === '/trust' ||
+        pathname === '/watchlist' ||
+        pathname.startsWith('/listing/')
+          ? ' flat-page'
+          : ''
+      }`}
+    >
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-forest focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-white"
@@ -28,7 +38,7 @@ export function Layout() {
       <CommandPalette />
       <Navbar />
       <main id="main" className="flex-1">
-        <ErrorBoundary>
+        <ErrorBoundary key={pathname}>
           <Outlet />
         </ErrorBoundary>
       </main>

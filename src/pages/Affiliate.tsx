@@ -3,12 +3,25 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, BadgeCheck, CheckCircle2, Handshake, Loader2, Mail, Sparkles } from 'lucide-react';
 import { useToast } from '../context/ToastContext';
 import { cn, formatDate } from '../lib/format';
+import { readJson, writeString } from '../lib/storage';
+import { SelectMenu } from '../components/SelectMenu';
+
+interface AffiliateApplication {
+  name: string;
+  email: string;
+  audience: string;
+  channel: string;
+  submittedAt: string;
+  status: string;
+}
 
 export function AffiliatePage() {
   const { toast } = useToast();
-  const existing = (() => {
-    try { return JSON.parse(localStorage.getItem('tf_affiliate_application') || 'null'); } catch { return null; }
-  })();
+  const stored = readJson<AffiliateApplication | null>('tf_affiliate_application', null);
+  const existing =
+    stored && typeof stored.name === 'string' && typeof stored.email === 'string' && typeof stored.submittedAt === 'string'
+      ? stored
+      : null;
   const [form, setForm] = useState({ name: '', email: '', audience: '', channel: 'Blog / newsletter' });
   const [human, setHuman] = useState(false);
   const [error, setError] = useState('');
@@ -25,7 +38,7 @@ export function AffiliatePage() {
     setSubmitting(true);
     await new Promise((resolve) => window.setTimeout(resolve, 700));
     const application = { ...form, submittedAt: new Date().toISOString(), status: 'review' };
-    localStorage.setItem('tf_affiliate_application', JSON.stringify(application));
+    writeString('tf_affiliate_application', JSON.stringify(application));
     setSubmitted(application);
     setSubmitting(false);
     toast('Affiliate application received.', 'success');
@@ -45,10 +58,10 @@ export function AffiliatePage() {
           </p>
           <div className="mx-auto mt-5 flex max-w-sm items-center justify-between rounded-2xl border border-line bg-paper/70 px-4 py-3 text-left">
             <div>
-              <p className="text-[9px] font-extrabold uppercase tracking-[0.14em] text-muted">Submitted</p>
+              <p className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-muted">Submitted</p>
               <p className="mt-1 text-[12px] font-extrabold">{formatDate(submitted.submittedAt)}</p>
             </div>
-            <span className="rounded-full bg-caution-soft px-2.5 py-1.5 text-[9px] font-extrabold uppercase tracking-[0.1em] text-caution-deep">In review</span>
+            <span className="rounded-full bg-caution-soft px-2.5 py-1.5 text-[11px] font-extrabold uppercase tracking-[0.1em] text-caution-deep">In review</span>
           </div>
           <div className="mt-6 flex flex-col gap-2">
             <Link to="/referral" className="btn-primary">Open referral program <ArrowRight size={15} /></Link>
@@ -81,12 +94,12 @@ export function AffiliatePage() {
                 <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-mint-soft text-forest"><CheckCircle2 size={11} /></span>
                 <div>
                   <p className="text-[11px] font-extrabold">{title}</p>
-                  <p className="mt-0.5 text-[9.5px] leading-4 text-muted">{copy}</p>
+                  <p className="mt-0.5 text-[11px] leading-4 text-muted">{copy}</p>
                 </div>
               </div>
             ))}
           </div>
-          <p className="mt-4 flex items-center gap-1.5 text-[10px] text-muted">
+          <p className="mt-4 flex items-center gap-1.5 text-[11px] text-muted">
             <Sparkles size={12} className="text-gold-deep" /> Prefer sharing with friends? <Link to="/referral" className="font-extrabold text-forest underline underline-offset-2">Use the referral page</Link>.
           </p>
         </div>
@@ -98,25 +111,31 @@ export function AffiliatePage() {
           <div className="mt-5 space-y-3.5">
             <label className="block">
               <span className="label">Full name</span>
-              <input value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} className="field" placeholder="Your name" />
+              <input value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} className="field" placeholder="Your name" maxLength={80} />
             </label>
             <label className="block">
               <span className="label">Email</span>
-              <input type="email" value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} className="field" placeholder="you@example.com" />
+              <input type="email" value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} className="field" placeholder="you@example.com" maxLength={254} />
             </label>
-            <label className="block">
+            <div className="block">
               <span className="label">Primary channel</span>
-              <select value={form.channel} onChange={(event) => setForm({ ...form, channel: event.target.value })} className="field">
-                <option>Blog / newsletter</option>
-                <option>YouTube</option>
-                <option>Instagram / TikTok</option>
-                <option>Community / Facebook group</option>
-                <option>Other</option>
-              </select>
-            </label>
+              <SelectMenu
+                value={form.channel}
+                onChange={(value) => setForm({ ...form, channel: value })}
+                options={[
+                  { value: 'Blog / newsletter', label: 'Blog / newsletter' },
+                  { value: 'YouTube', label: 'YouTube' },
+                  { value: 'Instagram / TikTok', label: 'Instagram / TikTok' },
+                  { value: 'Community / Facebook group', label: 'Community / Facebook group' },
+                  { value: 'Other', label: 'Other' },
+                ]}
+                ariaLabel="Primary channel"
+                triggerClassName="field font-semibold"
+              />
+            </div>
             <label className="block">
               <span className="label">Who do you reach?</span>
-              <textarea value={form.audience} onChange={(event) => setForm({ ...form, audience: event.target.value.slice(0, 600) })} rows={3} className="field resize-none" placeholder="Audience size, city, property or car focus…" />
+              <textarea value={form.audience} onChange={(event) => setForm({ ...form, audience: event.target.value.slice(0, 600) })} rows={3} maxLength={600} className="field resize-none" placeholder="Audience size, city, property or car focus…" />
             </label>
             <label className={cn('flex cursor-pointer items-center gap-2.5 rounded-2xl border p-3 text-[11px] font-bold', human ? 'border-safe/30 bg-safe-soft text-safe-deep' : 'border-line bg-surface text-ink/70')}>
               <input type="checkbox" checked={human} onChange={(event) => setHuman(event.target.checked)} className="h-4 w-4 accent-forest" />
@@ -126,7 +145,7 @@ export function AffiliatePage() {
             <button type="submit" disabled={submitting} className="btn-primary w-full py-3.5">
               {submitting ? <Loader2 size={15} className="animate-spin" /> : <Mail size={15} />} Submit application
             </button>
-            <p className="text-center text-[9px] leading-4 text-muted/60">
+            <p className="text-center text-[11px] leading-4 text-muted">
               We store this application locally in the demo. In production it is stored with an audit trail and never
               includes payment data.
             </p>

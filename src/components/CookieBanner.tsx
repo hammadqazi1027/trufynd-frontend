@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Cookie, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { readString, writeString } from '../lib/storage';
 
 const KEY = 'tf_cookie_consent_v1';
 
@@ -8,19 +9,11 @@ export function CookieBanner() {
   const [show, setShow] = useState(false);
 
   useEffect(() => {
-    try {
-      if (!localStorage.getItem(KEY)) setShow(true);
-    } catch {
-      // ignore
-    }
+    if (!readString(KEY)) setShow(true);
   }, []);
 
   const save = (value: 'all' | 'essential') => {
-    try {
-      localStorage.setItem(KEY, value);
-    } catch {
-      // ignore
-    }
+    writeString(KEY, value);
     setShow(false);
   };
 
@@ -38,7 +31,7 @@ export function CookieBanner() {
         </span>
         <div className="min-w-0 flex-1">
           <p className="text-[12px] font-extrabold">Cookies keep your session alive.</p>
-          <p className="mt-1 text-[10px] leading-4 text-muted">
+          <p className="mt-1 text-[11px] leading-4 text-muted">
             We use essential cookies for login, saved listings and preferences. No advertising cookies are used.
             Read the <Link to="/trust" className="font-extrabold text-forest underline underline-offset-2">trust &amp; privacy guide</Link>.
           </p>

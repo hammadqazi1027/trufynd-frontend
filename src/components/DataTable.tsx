@@ -31,7 +31,7 @@ export function DataTable<T>({
                 <th
                   key={column.key}
                   scope="col"
-                  className={cn('px-4 py-3 text-[9px] font-extrabold uppercase tracking-[0.14em] text-muted', column.className)}
+                  className={cn('px-4 py-3 text-[11px] font-extrabold uppercase tracking-[0.14em] text-muted', column.className)}
                 >
                   {column.label}
                 </th>

@@ -96,7 +96,7 @@ export function ReportButton({
               role="dialog"
               aria-modal="true"
               aria-labelledby="report-title"
-              className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-[2rem] border border-line bg-cream p-6 shadow-lift animate-fade-up sm:rounded-[2rem]"
+              className="flat-modal max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-[2rem] border border-line bg-cream p-6 shadow-lift animate-fade-up sm:rounded-[2rem]"
             >
               <div className="flex items-start justify-between gap-4">
                 <div>
@@ -130,17 +130,17 @@ export function ReportButton({
                   </div>
                   <div className="mt-4 grid grid-cols-2 gap-3">
                     <div className="rounded-2xl border border-line bg-surface p-4 text-center">
-                      <p className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-muted">New score</p>
+                      <p className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-muted">New score</p>
                       <p className="display mt-1 text-3xl font-semibold">{result.score}</p>
                     </div>
                     <div className="rounded-2xl border border-line bg-surface p-4 text-center">
-                      <p className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-muted">Open reports</p>
+                      <p className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-muted">Open reports</p>
                       <p className="display mt-1 text-3xl font-semibold">{result.openReports}</p>
                     </div>
                   </div>
                   <p className="mt-4 text-xs leading-5 text-muted">
                     Trufynd never removes an ad automatically. The seller can still respond or raise the score by
-                    verifying their phone number.
+                    verifying their email address.
                   </p>
                   <button type="button" onClick={() => setOpen(false)} className="btn-primary mt-5 w-full">
                     Done
@@ -185,6 +185,7 @@ export function ReportButton({
                       value={comment}
                       onChange={(event) => setComment(event.target.value.slice(0, 700))}
                       rows={3}
+                      maxLength={700}
                       placeholder="What did you notice? Phone number, copied photos, payment request…"
                       className="field resize-none"
                     />

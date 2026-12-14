@@ -63,11 +63,70 @@ export const BAND_META: Record<Band, { label: string; text: string; bg: string; 
   },
 };
 
-export const SOURCE_META: Record<string, { label: string; short: string; color: string; mark: string }> = {
-  zameen: { label: 'Zameen', short: 'ZM', color: '#059669', mark: 'Z' },
-  pakwheels: { label: 'PakWheels', short: 'PW', color: '#EA580C', mark: 'P' },
-  olx: { label: 'OLX', short: 'OLX', color: '#0D9488', mark: 'O' },
+export function bandMeta(band: string | null | undefined): (typeof BAND_META)[Band] {
+  return Object.prototype.hasOwnProperty.call(BAND_META, band || '')
+    ? BAND_META[band as Band]
+    : BAND_META.caution;
+}
+
+export interface SourceMeta {
+  label: string;
+  short: string;
+  color: string;
+  mark: string;
+  logo: string;
+  logoLight: string;
+  markLogo: string;
+  markLogoLight: string;
+}
+
+export const SOURCE_META: Record<string, SourceMeta> = {
+  zameen: {
+    label: 'Zameen',
+    short: 'ZM',
+    color: '#059669',
+    mark: 'Z',
+    logo: '/img/sources/zameen.svg',
+    logoLight: '/img/sources/zameen-white.svg',
+    markLogo: '/img/sources/zameen-mark.svg',
+    markLogoLight: '/img/sources/zameen-mark.svg',
+  },
+  pakwheels: {
+    label: 'PakWheels',
+    short: 'PW',
+    color: '#EA580C',
+    mark: 'P',
+    logo: '/img/sources/pakwheels.svg',
+    logoLight: '/img/sources/pakwheels-white.svg',
+    markLogo: '/img/sources/pakwheels-mark.svg',
+    markLogoLight: '/img/sources/pakwheels-mark.svg',
+  },
+  olx: {
+    label: 'OLX',
+    short: 'OLX',
+    color: '#0D9488',
+    mark: 'O',
+    logo: '/img/sources/olx.svg',
+    logoLight: '/img/sources/olx-white.svg',
+    markLogo: '/img/sources/olx-mark.svg',
+    markLogoLight: '/img/sources/olx-white-mark.svg',
+  },
 };
+
+export function sourceMeta(source: string): SourceMeta {
+  return Object.prototype.hasOwnProperty.call(SOURCE_META, source)
+    ? SOURCE_META[source]
+    : {
+        label: source,
+        short: source.slice(0, 2).toUpperCase(),
+        color: '#1D4ED8',
+        mark: '?',
+        logo: '',
+        logoLight: '',
+        markLogo: '',
+        markLogoLight: '',
+      };
+}
 
 export function timeAgo(value: string | null | undefined): string {
   if (!value) return 'recently';
@@ -95,6 +154,17 @@ export function compactLocation(value: string | null | undefined, city?: string 
   if (!value) return city || 'Pakistan';
   if (city && value.includes(city)) return value;
   return value.replace(/,?\s*Pakistan$/i, '');
+}
+
+export function cleanLocation(value: string | null | undefined, fallback = 'Pakistan'): string {
+  return (value || fallback)
+    .replace(/,?\s*Pakistan$/i, '')
+    .replace(
+      /\s+(Islamabad|Rawalpindi|Lahore|Karachi|Peshawar|Multan|Quetta|Faisalabad|Hyderabad|Sialkot|Gujranwala|Bahawalpur|Abbottabad|Taxila)\s+Capital$/i,
+      '',
+    )
+    .replace(/\s+/g, ' ')
+    .trim();
 }
 
 export function initials(name: string): string {

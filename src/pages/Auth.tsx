@@ -5,6 +5,9 @@ import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { ApiError } from '../lib/api';
 import { cn } from '../lib/format';
+import { DEMO_ENABLED } from '../lib/env';
+import { safeNextPath } from '../lib/url';
+import { writeString } from '../lib/storage';
 import { Recaptcha } from '../components/Recaptcha';
 
 function AuthVisual() {
@@ -17,7 +20,7 @@ function AuthVisual() {
           <span className="grid h-9 w-9 place-items-center rounded-xl border border-white/20 bg-white/10">
             <ShieldCheck size={18} className="text-gold" />
           </span>
-          <p className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-white/60">The trust layer</p>
+          <p className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-white/60">The trust layer</p>
         </div>
 
         <div>
@@ -25,7 +28,7 @@ function AuthVisual() {
             {['/img/house-1.jpg', '/img/flat-1.jpg', '/img/car-2.jpg', '/img/plot-2.jpg'].map((src) => (
               <img key={src} src={src} alt="" className="h-10 w-10 rounded-full border-2 border-forest-deep object-cover" />
             ))}
-            <span className="grid h-10 w-10 place-items-center rounded-full border-2 border-forest-deep bg-cream text-[9px] font-black text-forest">
+            <span className="grid h-10 w-10 place-items-center rounded-full border-2 border-forest-deep bg-cream text-[11px] font-black text-forest">
               70k
             </span>
           </div>
@@ -52,7 +55,7 @@ function AuthVisual() {
 
         <div className="flex items-center justify-between rounded-2xl border border-white/10 bg-white/[0.06] px-4 py-3 backdrop-blur">
           <div>
-            <p className="text-[9px] font-extrabold uppercase tracking-[0.14em] text-white/40">Average trust score</p>
+            <p className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-white/40">Average trust score</p>
             <p className="display mt-1 text-2xl font-semibold text-white">72 <span className="text-sm text-white/40">/ 100</span></p>
           </div>
           <div className="flex items-center gap-1 text-gold">
@@ -70,7 +73,7 @@ function AuthShell({ mode }: { mode: 'login' | 'register' }) {
   const { toast } = useToast();
   const navigate = useNavigate();
   const [params] = useSearchParams();
-  const next = params.get('next') || '/watchlist';
+  const next = safeNextPath(params.get('next'));
 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -79,6 +82,7 @@ function AuthShell({ mode }: { mode: 'login' | 'register' }) {
   const [show, setShow] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [captcha, setCaptcha] = useState('');
+  const [captchaKey, setCaptchaKey] = useState(0);
   const [error, setError] = useState('');
   const skipRedirect = useRef(false);
 
@@ -103,14 +107,16 @@ function AuthShell({ mode }: { mode: 'login' | 'register' }) {
         navigate(next, { replace: true });
       } else {
         skipRedirect.current = true;
-        await register(name.trim(), email, password);
-        localStorage.setItem('tf_onboarding_pending', 'true');
+        await register(name.trim(), email, password, captcha);
+        writeString('tf_onboarding_pending', 'true');
         toast('Account created. We are sending a six-digit code to your email.', 'success');
         navigate(`/verify?welcome=1&next=${encodeURIComponent(next)}`, { replace: true });
       }
     } catch (err) {
       skipRedirect.current = false;
       setError(err instanceof ApiError ? err.message : 'Something went wrong. Please try again.');
+      setCaptcha('');
+      setCaptchaKey((key) => key + 1);
     } finally {
       setSubmitting(false);
     }
@@ -156,6 +162,7 @@ function AuthShell({ mode }: { mode: 'login' | 'register' }) {
                   onChange={(event) => setName(event.target.value)}
                   placeholder="Hammad Qazi"
                   autoComplete="name"
+                  maxLength={80}
                   className="field pl-10"
                   required
                 />
@@ -173,6 +180,7 @@ function AuthShell({ mode }: { mode: 'login' | 'register' }) {
                 onChange={(event) => setEmail(event.target.value)}
                 placeholder="you@example.com"
                 autoComplete="email"
+                maxLength={254}
                 className="field pl-10"
                 required
               />
@@ -189,6 +197,7 @@ function AuthShell({ mode }: { mode: 'login' | 'register' }) {
                 onChange={(event) => setPassword(event.target.value)}
                 placeholder={isLogin ? 'Your password' : 'At least 8 characters'}
                 autoComplete={isLogin ? 'current-password' : 'new-password'}
+                maxLength={128}
                 className="field px-10"
                 required
               />
@@ -214,6 +223,7 @@ function AuthShell({ mode }: { mode: 'login' | 'register' }) {
                   onChange={(event) => setConfirm(event.target.value)}
                   placeholder="Repeat your password"
                   autoComplete="new-password"
+                  maxLength={128}
                   className="field pl-10"
                   required
                 />
@@ -221,7 +231,7 @@ function AuthShell({ mode }: { mode: 'login' | 'register' }) {
             </label>
           )}
 
-          <Recaptcha onChange={setCaptcha} />
+          <Recaptcha key={captchaKey} onChange={setCaptcha} />
 
           {error && (
             <div role="alert" className="rounded-2xl border border-risk/20 bg-risk-soft px-4 py-3 text-[12px] font-bold text-risk-deep">
@@ -235,18 +245,22 @@ function AuthShell({ mode }: { mode: 'login' | 'register' }) {
           </button>
         </form>
 
-        <div className="my-5 flex items-center gap-3">
-          <span className="h-px flex-1 bg-line" />
-          <span className="text-[9px] font-extrabold uppercase tracking-[0.16em] text-muted/60">or try the demo</span>
-          <span className="h-px flex-1 bg-line" />
-        </div>
+        {DEMO_ENABLED && (
+          <>
+            <div className="my-5 flex items-center gap-3">
+              <span className="h-px flex-1 bg-line" />
+              <span className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-muted">or try the demo</span>
+              <span className="h-px flex-1 bg-line" />
+            </div>
 
-        <button type="button" onClick={demoLogin} disabled={submitting} className="btn-outline w-full">
-          <ShieldCheck size={15} className="text-forest" /> Open the demo workspace
-        </button>
-        <p className="mt-2 text-center text-[9.5px] font-semibold text-muted/60">
-          demo@trufynd.pk · pre-loaded watchlist and alerts
-        </p>
+            <button type="button" onClick={demoLogin} disabled={submitting} className="btn-outline w-full">
+              <ShieldCheck size={15} className="text-forest" /> Open the demo workspace
+            </button>
+            <p className="mt-2 text-center text-[11px] font-semibold text-muted">
+              Demo account · pre-loaded watchlist and alerts
+            </p>
+          </>
+        )}
 
         <p className="mt-6 text-center text-[12px] font-semibold text-muted">
           {isLogin ? (

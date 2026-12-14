@@ -24,10 +24,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const res = await api.get<{ user: User }>('/auth/me');
       setUser(res.user);
     } catch (err) {
-      if (!(err instanceof ApiError) || err.status !== 401) {
-        // Network hiccups should not sign the user out visually.
-      }
-      setUser(null);
+      // Only an explicit 401 means the session ended. Network hiccups or a
+      // temporary 5xx should not sign the user out visually.
+      if (err instanceof ApiError && err.status === 401) setUser(null);
     } finally {
       setLoading(false);
     }

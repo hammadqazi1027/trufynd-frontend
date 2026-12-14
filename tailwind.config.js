@@ -43,8 +43,8 @@ export default {
         },
       },
       fontFamily: {
-        display: ['Sora', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-        sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        display: ['Inter Tight', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        sans: ['Inter Tight', 'ui-sans-serif', 'system-ui', 'sans-serif'],
       },
       boxShadow: {
         soft: '0 1px 2px rgba(11,18,32,.05), 0 10px 30px -18px rgba(11,18,32,.18)',

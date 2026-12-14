@@ -120,7 +120,7 @@ export function Navbar() {
               >
                 <Bell size={18} />
                 {unread > 0 && (
-                  <span className="absolute right-0.5 top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-risk px-1 text-[9px] font-black text-white ring-2 ring-paper">
+                  <span className="absolute right-0.5 top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-risk px-1 text-[11px] font-semibold leading-none text-white ring-2 ring-paper">
                     {unread > 9 ? '9+' : unread}
                   </span>
                 )}
@@ -129,50 +129,67 @@ export function Navbar() {
                 <button
                   type="button"
                   onClick={() => setMenuOpen((v) => !v)}
-                  className="flex items-center gap-2 rounded-full border border-line bg-cream py-1 pl-1 pr-2.5 transition hover:border-forest/25 hover:shadow-soft"
+                  className={cn(
+                    'flex items-center gap-2 rounded-[7px] border bg-cream py-1 pl-1 pr-2.5 transition',
+                    menuOpen ? 'border-ink/25 shadow-soft' : 'border-line hover:border-ink/25 hover:shadow-soft',
+                  )}
                   aria-expanded={menuOpen}
                   aria-haspopup="menu"
                 >
-                  <span className="grid h-8 w-8 place-items-center rounded-full bg-forest text-[11px] font-black text-white ring-2 ring-gold/50">
+                  <span className="grid h-8 w-8 place-items-center rounded-[7px] bg-forest text-[11px] font-semibold text-white">
                     {initials(user.name)}
                   </span>
-                  <span className="max-w-[92px] truncate text-xs font-extrabold">{user.name.split(' ')[0]}</span>
-                  <ChevronDown size={13} className={cn('text-muted transition', menuOpen && 'rotate-180')} />
+                  <span className="max-w-[92px] truncate text-xs font-semibold">{user.name.split(' ')[0]}</span>
+                  <ChevronDown size={13} className={cn('text-muted transition-transform duration-150', menuOpen && 'rotate-180')} />
                 </button>
 
                 {menuOpen && (
                   <div
                     role="menu"
-                    className="absolute right-0 mt-2 w-64 overflow-hidden rounded-3xl border border-line bg-cream p-2 shadow-lift animate-fade-up"
+                    className="absolute right-0 z-50 mt-2 w-64 overflow-hidden rounded-[7px] border border-line bg-cream p-1.5 shadow-lift animate-fade-up"
                   >
-                    <div className="px-3 py-2.5">
-                      <p className="truncate text-sm font-extrabold">{user.name}</p>
-                      <p className="truncate text-xs text-muted">{user.email}</p>
-                      {(user.emailVerified || user.phoneVerified) && (                        <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-safe-soft px-2 py-1 text-[10px] font-extrabold text-safe-deep">
+                    <div className="px-2.5 pb-2.5 pt-2">
+                      <p className="truncate text-[13px] font-semibold">{user.name}</p>
+                      <p className="mt-0.5 truncate text-[11.5px] text-muted">{user.email}</p>
+                      {(user.emailVerified || user.phoneVerified) && (
+                        <span className="mt-2 inline-flex items-center gap-1 border border-safe/25 bg-safe-soft px-2 py-1 text-[11px] font-semibold text-safe-deep">
                           <ShieldCheck size={11} /> Verified account
                         </span>
                       )}
                     </div>
                     <div className="my-1 h-px bg-line/70" />
-                    <Link to="/watchlist" className="flex items-center gap-2.5 rounded-2xl px-3 py-2.5 text-sm font-bold hover:bg-mint-soft">
-                      <Bookmark size={16} /> Watchlist
+                    <Link
+                      to="/watchlist"
+                      role="menuitem"
+                      className="flex items-center gap-2.5 rounded-[7px] px-2.5 py-2 text-[13px] font-medium text-ink/80 transition-colors hover:bg-paper hover:text-ink"
+                    >
+                      <Bookmark size={15} className="text-muted" /> Watchlist
                     </Link>
-                    <Link to="/alerts" className="flex items-center gap-2.5 rounded-2xl px-3 py-2.5 text-sm font-bold hover:bg-mint-soft">
-                      <Bell size={16} /> Alerts
+                    <Link
+                      to="/alerts"
+                      role="menuitem"
+                      className="flex items-center gap-2.5 rounded-[7px] px-2.5 py-2 text-[13px] font-medium text-ink/80 transition-colors hover:bg-paper hover:text-ink"
+                    >
+                      <Bell size={15} className="text-muted" /> Alerts
                       {unread > 0 && (
-                        <span className="ml-auto rounded-full bg-risk-soft px-2 py-0.5 text-[10px] font-black text-risk-deep">{unread}</span>
+                        <span className="ml-auto bg-risk-soft px-1.5 py-0.5 text-[11px] font-semibold leading-none text-risk-deep">{unread}</span>
                       )}
                     </Link>
-                    <Link to="/verify" className="flex items-center gap-2.5 rounded-2xl px-3 py-2.5 text-sm font-bold hover:bg-mint-soft">
-                      <ShieldCheck size={16} /> Verify phone
+                    <Link
+                      to="/verify"
+                      role="menuitem"
+                      className="flex items-center gap-2.5 rounded-[7px] px-2.5 py-2 text-[13px] font-medium text-ink/80 transition-colors hover:bg-paper hover:text-ink"
+                    >
+                      <ShieldCheck size={15} className="text-muted" /> Verify email
                     </Link>
                     <div className="my-1 h-px bg-line/70" />
                     <button
                       type="button"
+                      role="menuitem"
                       onClick={signOut}
-                      className="flex w-full items-center gap-2.5 rounded-2xl px-3 py-2.5 text-left text-sm font-bold text-risk-deep hover:bg-risk-soft"
+                      className="flex w-full items-center gap-2.5 rounded-[7px] px-2.5 py-2 text-left text-[13px] font-medium text-risk-deep transition-colors hover:bg-risk-soft"
                     >
-                      <LogOut size={16} /> Sign out
+                      <LogOut size={15} /> Sign out
                     </button>
                   </div>
                 )}
@@ -220,7 +237,7 @@ export function Navbar() {
               </NavLink>
             ))}
             <Link to="/alerts" className="flex items-center justify-between rounded-2xl px-4 py-3 text-sm font-extrabold text-ink/75 hover:bg-paper">
-              Alerts {unread > 0 && <span className="rounded-full bg-risk-soft px-2 py-0.5 text-[10px] font-black text-risk-deep">{unread}</span>}
+              Alerts {unread > 0 && <span className="rounded-full bg-risk-soft px-2 py-0.5 text-[11px] font-semibold text-risk-deep">{unread}</span>}
             </Link>
           </nav>
           <div className="mt-3 flex gap-2 border-t border-line pt-4">

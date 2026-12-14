@@ -1,4 +1,4 @@
-import { SOURCE_META, cn } from '../lib/format';
+import { sourceMeta, cn } from '../lib/format';
 
 export function SourceBadge({
   source,
@@ -11,23 +11,45 @@ export function SourceBadge({
   size?: 'xs' | 'sm';
   className?: string;
 }) {
-  const meta = SOURCE_META[source] || { label: label || source, short: source.slice(0, 2).toUpperCase(), color: '#1D4ED8', mark: '?' };
+  const meta = sourceMeta(source);
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-full border border-line/80 bg-cream/95 font-extrabold text-ink backdrop-blur',
-        size === 'xs' ? 'px-2 py-1 text-[10px]' : 'px-2.5 py-1.5 text-[11px]',
+        'inline-flex items-center gap-1.5 rounded-[7px] border border-line/80 bg-cream/95 font-semibold text-ink backdrop-blur',
+        size === 'xs' ? 'px-2 py-1' : 'px-2.5 py-1.5',
         className,
       )}
     >
-      <span
-        className="grid h-4 w-4 place-items-center rounded-full text-[8px] font-black text-white"
-        style={{ background: meta.color }}
-        aria-hidden="true"
-      >
-        {meta.mark}
-      </span>
-      {label || meta.label}
+      {meta.markLogo ? (
+        <>
+          <img
+            src={meta.markLogo}
+            alt=""
+            aria-hidden="true"
+            loading="lazy"
+            className={size === 'xs' ? 'h-4 w-4 object-contain' : 'h-5 w-5 object-contain'}
+          />
+          <span className="text-[11px]">{label || meta.label}</span>
+        </>
+      ) : meta.logo ? (
+        <img
+          src={meta.logo}
+          alt={label || meta.label}
+          loading="lazy"
+          className={size === 'xs' ? 'h-4 w-auto' : 'h-5 w-auto'}
+        />
+      ) : (
+        <>
+          <span
+            className="grid h-4 w-4 place-items-center rounded-[7px] text-[8px] font-semibold text-white"
+            style={{ background: meta.color }}
+            aria-hidden="true"
+          >
+            {meta.mark}
+          </span>
+          <span className="text-[11px]">{label || meta.label}</span>
+        </>
+      )}
     </span>
   );
 }

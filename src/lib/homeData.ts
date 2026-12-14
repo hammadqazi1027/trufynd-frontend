@@ -89,10 +89,10 @@ export const SAFETY_ITEMS = [
   'Open reports from other buyers',
 ];
 
-export const SOURCE_COPY: Record<string, { domain: string; blurb: string; color: string; mark: string }> = {
-  zameen: { domain: 'zameen.com', blurb: 'Property for sale and rent', color: '#059669', mark: 'Z' },
-  pakwheels: { domain: 'pakwheels.com', blurb: 'Used cars across Pakistan', color: '#EA580C', mark: 'P' },
-  olx: { domain: 'olx.com.pk', blurb: 'Cars and property listings', color: '#0D9488', mark: 'O' },
+export const SOURCE_COPY: Record<string, { domain: string; blurb: string; color: string; mark: string; logo: string; markLogo: string }> = {
+  zameen: { domain: 'zameen.com', blurb: 'Property for sale and rent', color: '#059669', mark: 'Z', logo: '/img/sources/zameen.svg', markLogo: '/img/sources/zameen-mark.svg' },
+  pakwheels: { domain: 'pakwheels.com', blurb: 'Used cars across Pakistan', color: '#EA580C', mark: 'P', logo: '/img/sources/pakwheels.svg', markLogo: '/img/sources/pakwheels-mark.svg' },
+  olx: { domain: 'olx.com.pk', blurb: 'Cars and property listings', color: '#0D9488', mark: 'O', logo: '/img/sources/olx.svg', markLogo: '/img/sources/olx-mark.svg' },
 };
 
 const FALLBACK_SOURCES = [

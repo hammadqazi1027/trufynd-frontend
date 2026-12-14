@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { ChevronDown, MapPin, Mic, Search, Sparkles, X } from 'lucide-react';
+import { MapPin, Mic, Search, X } from 'lucide-react';
 import { api, queryString } from '../lib/api';
 import type { ParsedQuery } from '../lib/types';
 import { cn, formatPKR } from '../lib/format';
 import { useToast } from '../context/ToastContext';
+import { SelectMenu } from './SelectMenu';
 
 const CITIES = [
   'Islamabad',
@@ -34,6 +35,7 @@ const GROUPS = [
 
 const SALE_BUDGETS = [5_000_000, 10_000_000, 20_000_000, 50_000_000, 100_000_000, 250_000_000];
 const RENT_BUDGETS = [25_000, 50_000, 100_000, 200_000, 500_000];
+const CAR_BUDGETS = [1_000_000, 2_500_000, 4_000_000, 5_000_000, 10_000_000];
 
 type SpeechRecognitionLike = {
   lang: string;
@@ -92,7 +94,7 @@ export function SearchBar({ variant = 'hero' }: { variant?: 'hero' | 'compact' }
     };
   }, [q]);
 
-  const budgets = purpose === 'for-rent' ? RENT_BUDGETS : SALE_BUDGETS;
+  const budgets = group === 'cars' ? CAR_BUDGETS : purpose === 'for-rent' ? RENT_BUDGETS : SALE_BUDGETS;
 
   const submit = (event?: React.FormEvent) => {
     event?.preventDefault();
@@ -167,50 +169,52 @@ export function SearchBar({ variant = 'hero' }: { variant?: 'hero' | 'compact' }
       )}
       role="search"
     >
-      <div className="flex items-center gap-1 px-1.5 pb-2 pt-1">
-        <button
-          type="button"
-          onClick={() => {
-            setPurpose('for-sale');
-            setGroup('');
-          }}
-          className={cn(
-            'rounded-full px-3.5 py-1.5 text-[12px] font-extrabold transition',
-            purpose === 'for-sale' ? 'bg-forest text-white shadow-soft' : 'text-ink/55 hover:bg-surface',
-          )}
-        >
-          Buy
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            setPurpose('for-rent');
-            setGroup('');
-          }}
-          className={cn(
-            'rounded-full px-3.5 py-1.5 text-[12px] font-extrabold transition',
-            purpose === 'for-rent' ? 'bg-forest text-white shadow-soft' : 'text-ink/55 hover:bg-surface',
-          )}
-        >
-          Rent
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            setPurpose('for-sale');
-            setGroup('cars');
-          }}
-          className={cn(
-            'rounded-full px-3.5 py-1.5 text-[12px] font-extrabold transition',
-            group === 'cars' ? 'bg-forest text-white shadow-soft' : 'text-ink/55 hover:bg-surface',
-          )}
-        >
-          Cars
-        </button>
-        <span className="ml-auto hidden items-center gap-1 pr-1 text-[10px] font-bold text-muted/60 sm:flex">
-          <Sparkles size={11} className="text-gold" /> Try a full sentence
-        </span>
-      </div>
+      {variant === 'hero' && (
+        <div className="flex items-center gap-1 px-1.5 pb-2 pt-1">
+          <button
+            type="button"
+            onClick={() => {
+              setPurpose('for-sale');
+              setGroup('');
+            }}
+            className={cn(
+              'rounded-full px-4 py-2.5 text-[13px] font-extrabold transition',
+              purpose === 'for-sale' ? 'bg-forest text-white shadow-soft' : 'text-ink/70 hover:bg-surface',
+            )}
+          >
+            Buy
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setPurpose('for-rent');
+              setGroup('');
+            }}
+            className={cn(
+              'rounded-full px-4 py-2.5 text-[13px] font-extrabold transition',
+              purpose === 'for-rent' ? 'bg-forest text-white shadow-soft' : 'text-ink/70 hover:bg-surface',
+            )}
+          >
+            Rent
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setPurpose('for-sale');
+              setGroup('cars');
+            }}
+            className={cn(
+              'rounded-full px-4 py-2.5 text-[13px] font-extrabold transition',
+              group === 'cars' ? 'bg-forest text-white shadow-soft' : 'text-ink/70 hover:bg-surface',
+            )}
+          >
+            Cars
+          </button>
+          <span className="ml-auto hidden pr-1 text-[11px] font-semibold text-muted sm:flex">
+            Tip: type a full sentence
+          </span>
+        </div>
+      )}
 
       <div className="flex flex-col gap-1.5 rounded-[1.25rem] bg-surface p-1.5 ring-1 ring-line/70 md:flex-row md:items-center md:rounded-full">
         <div className="flex min-w-0 flex-1 items-center gap-2 px-3 py-2">
@@ -218,8 +222,9 @@ export function SearchBar({ variant = 'hero' }: { variant?: 'hero' | 'compact' }
           <input
             value={q}
             onChange={(event) => setQ(event.target.value)}
+            maxLength={160}
             placeholder="Try “3 bed house in F-8”"
-            className="min-w-0 flex-1 bg-transparent text-[13px] font-semibold text-ink outline-none placeholder:font-medium placeholder:text-muted/55 sm:text-sm"
+            className="min-w-0 flex-1 bg-transparent text-[15px] font-semibold text-ink outline-none placeholder:font-medium placeholder:text-muted sm:text-sm"
             aria-label="Search property or cars"
           />
           {q && (
@@ -239,7 +244,7 @@ export function SearchBar({ variant = 'hero' }: { variant?: 'hero' | 'compact' }
             type="button"
             onClick={startVoice}
             className={cn(
-              'relative grid h-8 w-8 shrink-0 place-items-center rounded-full transition',
+              'relative grid h-9 w-9 shrink-0 place-items-center rounded-full transition',
               listening ? 'bg-risk text-white' : 'bg-mint-soft text-forest hover:bg-mint',
             )}
             aria-label={listening ? 'Stop voice search' : 'Search by voice'}
@@ -251,60 +256,43 @@ export function SearchBar({ variant = 'hero' }: { variant?: 'hero' | 'compact' }
 
         <span className="hidden h-7 w-px bg-line md:block" />
 
-        <label className="relative flex items-center gap-1.5 px-3 py-2 md:w-[135px]">
-          <MapPin size={15} className="shrink-0 text-forest/50" />
-          <select
+        <div className={cn('min-w-0 md:w-[148px]', variant === 'compact' && 'hidden md:block')}>
+          <SelectMenu
             value={city}
-            onChange={(event) => setCity(event.target.value)}
-            className="w-full appearance-none bg-transparent pr-4 text-[12px] font-bold text-ink outline-none"
-            aria-label="City"
-          >
-            <option value="">All cities</option>
-            {CITIES.map((c) => (
-              <option key={c} value={c}>
-                {c}
-              </option>
-            ))}
-          </select>
-          <ChevronDown size={13} className="pointer-events-none absolute right-2 text-muted" />
-        </label>
+            onChange={setCity}
+            options={[{ value: '', label: 'All cities' }, ...CITIES.map((c) => ({ value: c, label: c }))]}
+            ariaLabel="City"
+            leadingIcon={<MapPin size={15} className="shrink-0 text-forest/50" />}
+            triggerClassName="gap-2 px-3 py-2 text-[13px] font-semibold text-ink"
+          />
+        </div>
 
         <span className="hidden h-7 w-px bg-line md:block" />
 
-        <label className="relative flex items-center px-3 py-2 md:w-[125px]">
-          <select
+        <div className={cn('min-w-0 md:w-[138px]', variant === 'compact' && 'hidden md:block')}>
+          <SelectMenu
             value={group}
-            onChange={(event) => setGroup(event.target.value)}
-            className="w-full appearance-none bg-transparent pr-4 text-[12px] font-bold text-ink outline-none"
-            aria-label="Property type"
-          >
-            {GROUPS.map((g) => (
-              <option key={g.value} value={g.value}>
-                {g.label}
-              </option>
-            ))}
-          </select>
-          <ChevronDown size={13} className="pointer-events-none absolute right-2 text-muted" />
-        </label>
+            onChange={setGroup}
+            options={GROUPS}
+            ariaLabel="Property type"
+            triggerClassName="gap-2 px-3 py-2 text-[13px] font-semibold text-ink"
+          />
+        </div>
 
         <span className="hidden h-7 w-px bg-line md:block" />
 
-        <label className="relative flex items-center px-3 py-2 md:w-[130px]">
-          <select
+        <div className={cn('min-w-0 md:w-[158px]', variant === 'compact' && 'hidden md:block')}>
+          <SelectMenu
             value={maxPrice}
-            onChange={(event) => setMaxPrice(event.target.value)}
-            className="w-full appearance-none bg-transparent pr-4 text-[12px] font-bold text-ink outline-none"
-            aria-label="Budget"
-          >
-            <option value="">Any budget</option>
-            {budgets.map((value) => (
-              <option key={value} value={value}>
-                Under {formatPKR(value, { compact: true })}
-              </option>
-            ))}
-          </select>
-          <ChevronDown size={13} className="pointer-events-none absolute right-2 text-muted" />
-        </label>
+            onChange={setMaxPrice}
+            options={[
+              { value: '', label: 'Any budget' },
+              ...budgets.map((value) => ({ value: String(value), label: `Under ${formatPKR(value, { compact: true })}` })),
+            ]}
+            ariaLabel="Budget"
+            triggerClassName="gap-2 px-3 py-2 text-[13px] font-semibold text-ink"
+          />
+        </div>
 
         <button
           type="submit"
@@ -319,8 +307,8 @@ export function SearchBar({ variant = 'hero' }: { variant?: 'hero' | 'compact' }
 
       {parsed && parsed.chips.length > 0 && (
         <div className="flex flex-wrap items-center gap-2 px-2 pb-1 pt-3">
-          <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold text-forest">
-            <Sparkles size={12} className="text-gold" /> We understood
+          <span className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-forest">
+            We understood
           </span>
           {parsed.chips.map((chip, index) => (
             <span key={`${chip.key}-${index}`} className="chip chip-forest">

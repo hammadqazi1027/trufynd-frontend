@@ -3,6 +3,8 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowRight, Check, MapPin, Sparkles, Wallet } from 'lucide-react';
 import { cn } from '../lib/format';
 import { useAuth } from '../context/AuthContext';
+import { readJson, removeKey, writeString } from '../lib/storage';
+import { safeNextPath } from '../lib/url';
 
 const CITIES = ['Islamabad', 'Rawalpindi', 'Lahore', 'Karachi', 'Faisalabad', 'Peshawar', 'Multan', 'Quetta'];
 const CATEGORIES = [
@@ -25,23 +27,21 @@ export function WelcomePage() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const { user } = useAuth();
-  const saved = (() => {
-    try { return JSON.parse(localStorage.getItem('tf_preferences') || '{}'); } catch { return {}; }
-  })();
-  const [city, setCity] = useState(saved.city || 'Islamabad');
-  const [purpose, setPurpose] = useState(saved.purpose || 'for-sale');
-  const [group, setGroup] = useState(saved.group || '');
-  const [budget, setBudget] = useState<number>(saved.maxPrice || 0);
+  const saved = readJson<Record<string, unknown>>('tf_preferences', {});
+  const [city, setCity] = useState(typeof saved.city === 'string' && saved.city ? saved.city : 'Islamabad');
+  const [purpose, setPurpose] = useState(saved.purpose === 'for-rent' ? 'for-rent' : 'for-sale');
+  const [group, setGroup] = useState(typeof saved.group === 'string' ? saved.group : '');
+  const [budget, setBudget] = useState<number>(typeof saved.maxPrice === 'number' ? saved.maxPrice : 0);
 
   const finish = () => {
     const preferences = { city, purpose, group: group || undefined, maxPrice: budget || undefined, savedAt: new Date().toISOString() };
-    localStorage.setItem('tf_preferences', JSON.stringify(preferences));
-    localStorage.removeItem('tf_onboarding_pending');
+    writeString('tf_preferences', JSON.stringify(preferences));
+    removeKey('tf_onboarding_pending');
     const next = params.get('next');
     const query = new URLSearchParams({ purpose, city, sort: 'recommended' });
     if (group) query.set('group', group);
     if (budget) query.set('maxPrice', String(budget));
-    navigate(next || `/search?${query.toString()}`);
+    navigate(safeNextPath(next, `/search?${query.toString()}`));
   };
 
   return (
@@ -104,7 +104,7 @@ export function WelcomePage() {
           <button type="button" onClick={finish} className="btn-primary mt-7 w-full py-3.5">
             Show my listings <ArrowRight size={16} />
           </button>
-          <p className="mt-3 text-center text-[9px] text-muted/60">Stored on this device. You can change it anytime from the command palette.</p>
+          <p className="mt-3 text-center text-[11px] text-muted">Stored on this device. You can change it anytime from the command palette.</p>
         </div>
       </div>
     </div>

@@ -34,27 +34,6 @@ cd trufynd-backend
 ./run-local.sh
 ```
 
-### Frontend-only setup (live API)
-
-If you only need to work on the UI, proxy the dev server to the live API instead of running Spring locally:
-
-```bash
-cp .env.example .env.local
-```
-
-Then set:
-
-```env
-VITE_API_BASE_URL=
-VITE_API_PROXY_TARGET=https://trufynd.me
-VITE_RECAPTCHA_SITE_KEY=
-```
-
-Run `npm run dev` and keep the dev server on **port 5173**. The backend allows
-`http://localhost:5173` for CORS. Sign in with the demo account below.
-
-This uses the production API, so avoid creating test data you do not want on production.
-
 ## Build
 
 ```bash
@@ -77,8 +56,9 @@ npx vercel --prod
 ### Important — tunnel URL
 
 A Cloudflare **quick tunnel** URL changes if the tunnel process on EC2 restarts. When that
-happens, update the `destination` in `vercel.json` to the new
-`https://*.trycloudflare.com` URL and push again.
+happens, update both the rewrite `destination` and the exact host in the CSP `connect-src`
+inside `vercel.json`, then push again. A stale hostname can be claimed by someone else, so treat
+this as an availability and credential-safety issue, not just a broken link.
 
 For a stable production deployment, use a named Cloudflare tunnel or attach a domain to the
 EC2 API and point the rewrite at that HTTPS hostname.
@@ -90,21 +70,31 @@ Copy `.env.example` to `.env` only if you need overrides.
 | Variable | Purpose |
 |---|---|
 | `VITE_API_BASE_URL` | Optional absolute API origin. Leave empty for `/api` + rewrite. |
-| `VITE_RECAPTCHA_SITE_KEY` | Optional reCAPTCHA v2 site key. |
+| `VITE_API_PROXY_TARGET` | Dev-server proxy target for `/api`. Defaults to `http://localhost:8080`. |
+| `VITE_RECAPTCHA_SITE_KEY` | reCAPTCHA v2 site key. Required for production sign-in. |
+| `VITE_DEMO_MODE` | Set to `true` to show the demo login and on-screen email codes. Off by default in production. |
+
+`VITE_*` values are embedded in the client bundle at build time — never put a secret here.
+The reCAPTCHA **secret** belongs on the Spring backend, which must verify every token.
 
 ## Security notes
 
 - The frontend never trusts local state for authorisation; every protected action calls the
   Spring API, which checks the JWT cookie and the resource owner.
+- Return paths (`?next=`) are restricted to same-origin paths, API URLs are scheme-checked before
+  they reach an `href`, and map markers are built as DOM nodes instead of raw HTML.
+- CSP no longer allows inline scripts; the theme bootstrap lives in `public/theme.js`.
+- reCAPTCHA is only useful if the backend verifies the token with Google. The sign-in UI sends the
+  token on both login and registration, but server-side enforcement is required.
+- Demo mode is opt-in. Its credentials and the on-screen email code are public by design, so never
+  enable demo mode against real user data.
 - No payment data is collected.
 - Report and verification forms validate and rate-limit on the backend.
 - Admin routes are guarded; the public UI does not expose admin actions.
 
 ## Demo
 
-```
-demo@trufynd.pk
-Trufynd@123
-```
+Demo sign-in is hidden unless `VITE_DEMO_MODE=true` or the app is running locally. The demo account
+is seeded by the backend; treat it as public and never attach real personal data to it.
 
 <!-- deploy check -->

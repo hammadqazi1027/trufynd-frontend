@@ -16,6 +16,8 @@ import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { EmptyState } from '../components/EmptyState';
 import { cn } from '../lib/format';
+import { DEMO_ENABLED } from '../lib/env';
+import { safeNextPath } from '../lib/url';
 
 type Step = 'email' | 'code' | 'done';
 
@@ -25,7 +27,7 @@ export function VerifyPage() {
   const location = useLocation();
   const navigate = useNavigate();
   const welcome = new URLSearchParams(location.search).get('welcome') === '1';
-  const next = new URLSearchParams(location.search).get('next') || '/watchlist';
+  const next = safeNextPath(new URLSearchParams(location.search).get('next'));
   const autoStarted = useRef(false);
   const [step, setStep] = useState<Step>('email');
   const [email, setEmail] = useState('');
@@ -72,7 +74,7 @@ export function VerifyPage() {
       setStep('code');
       setCode(Array(6).fill(''));
       window.setTimeout(() => inputs.current[0]?.focus(), 100);
-      toast(res.sent ? `A verification code was sent to ${res.email}.` : 'Email delivery is not configured; use the demo code shown.', 'info');
+      toast(res.sent ? `A verification code was sent to ${res.email}.` : DEMO_ENABLED ? 'Email delivery is not configured; use the demo code shown.' : 'Email delivery is not configured. Please try again later.', 'info');
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Could not send the verification email.');
     } finally {
@@ -159,7 +161,7 @@ export function VerifyPage() {
       <div className="grid gap-8 lg:grid-cols-[0.95fr_1.05fr] lg:items-stretch">
         <div className="surface-dark grain relative overflow-hidden rounded-[2rem] p-6 text-white sm:p-9">
           <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full border-[20px] border-gold/15" />
-          <span className="inline-flex items-center gap-2 rounded-full border border-white/15 px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.16em] text-white/60">
+          <span className="inline-flex items-center gap-2 rounded-full border border-white/15 px-3 py-1.5 text-[11px] font-extrabold uppercase tracking-[0.16em] text-white/60">
             <Mail size={12} className="text-gold" /> Gmail verification
           </span>
           <h1 className="display mt-5 max-w-md text-4xl font-semibold leading-[1.02] sm:text-[48px]">
@@ -177,12 +179,12 @@ export function VerifyPage() {
               ['The badge follows the email', 'Changing the email address resets the verification.'],
             ].map(([title, copy], index) => (
               <div key={title} className="flex gap-3 rounded-2xl border border-white/10 bg-white/[0.04] p-3.5">
-                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-gold/15 text-[10px] font-black text-gold">
+                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-gold/15 text-[11px] font-black text-gold">
                   {index + 1}
                 </span>
                 <div>
                   <p className="text-[12px] font-extrabold">{title}</p>
-                  <p className="mt-0.5 text-[10.5px] leading-4 text-white/45">{copy}</p>
+                  <p className="mt-0.5 text-[11px] leading-4 text-white/70">{copy}</p>
                 </div>
               </div>
             ))}
@@ -190,7 +192,7 @@ export function VerifyPage() {
 
           <div className="mt-7 flex items-center gap-3 rounded-2xl border border-gold/20 bg-gold/[0.08] p-4">
             <Sparkles size={20} className="shrink-0 text-gold" />
-            <p className="text-[10.5px] leading-5 text-white/60">
+            <p className="text-[11px] leading-5 text-white/60">
               Gmail SMTP is configurable with `TRUEFYND_MAIL_USERNAME` and a Google App Password. Without those
               credentials the FYP demo shows the code on screen.
             </p>
@@ -203,10 +205,10 @@ export function VerifyPage() {
               const stepIndex = step === 'email' ? 0 : step === 'code' ? 1 : 2;
               return (
                 <div key={label} className="flex flex-1 items-center gap-2">
-                  <span className={cn('grid h-6 w-6 shrink-0 place-items-center rounded-full text-[10px] font-black', index <= stepIndex ? 'bg-forest text-white' : 'bg-paper text-muted')}>
+                  <span className={cn('grid h-6 w-6 shrink-0 place-items-center rounded-full text-[11px] font-black', index <= stepIndex ? 'bg-forest text-white' : 'bg-paper text-muted')}>
                     {index < stepIndex ? <Check size={11} strokeWidth={3} /> : index + 1}
                   </span>
-                  <span className={cn('text-[10px] font-extrabold uppercase tracking-[0.1em]', index <= stepIndex ? 'text-forest' : 'text-muted/50')}>{label}</span>
+                  <span className={cn('text-[11px] font-extrabold uppercase tracking-[0.1em]', index <= stepIndex ? 'text-forest' : 'text-muted')}>{label}</span>
                   {index < 2 && <span className={cn('h-px flex-1', index < stepIndex ? 'bg-forest/30' : 'bg-line')} />}
                 </div>
               );
@@ -220,7 +222,7 @@ export function VerifyPage() {
                 We will send the code to the email on your account. Make sure you can open it.
               </p>
               <div className="mt-5 rounded-2xl border border-line bg-paper/70 p-4">
-                <p className="text-[9px] font-extrabold uppercase tracking-[0.14em] text-muted">Account email</p>
+                <p className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-muted">Account email</p>
                 <p className="mt-1 flex items-center gap-2 text-[14px] font-extrabold">
                   <Mail size={15} className="text-forest/60" /> {email || user.email}
                 </p>
@@ -230,10 +232,10 @@ export function VerifyPage() {
                 {submitting ? <Loader2 size={16} className="animate-spin" /> : <Mail size={15} />}
                 Send code to Gmail
               </button>
-              <p className="mt-3 text-center text-[9.5px] leading-4 text-muted/60">
+              <p className="mt-3 text-center text-[11px] leading-4 text-muted">
                 The code is stored as a hash, expires after 10 minutes and allows five attempts.
               </p>
-              <button type="button" onClick={skip} className="mt-2 w-full py-2 text-[10.5px] font-extrabold text-muted hover:text-ink">
+              <button type="button" onClick={skip} className="mt-2 w-full py-2 text-[11px] font-extrabold text-muted hover:text-ink">
                 Skip for now
               </button>
             </div>
@@ -243,13 +245,13 @@ export function VerifyPage() {
             <div className="mt-7">
               <h2 className="display text-2xl font-semibold">Enter the code</h2>
               <p className="mt-1.5 text-[12px] leading-5 text-muted">
-                {sent ? 'We sent a six-digit code to' : 'Email delivery is not configured in this demo. Use the code below for'} <span className="font-extrabold text-ink">{email}</span>.
+                {sent ? 'We sent a six-digit code to' : DEMO_ENABLED ? 'Email delivery is not configured in this demo. Use the code below for' : 'Email delivery is not configured. Contact support or try again later for'} <span className="font-extrabold text-ink">{email}</span>.
               </p>
 
-              {devCode && (
+              {DEMO_ENABLED && devCode && (
                 <div className="mt-4 flex items-center justify-between rounded-2xl border border-gold/25 bg-gold-soft/60 px-4 py-3">
                   <div>
-                    <p className="text-[9px] font-extrabold uppercase tracking-[0.14em] text-gold-deep">Demo email code</p>
+                    <p className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-gold-deep">Demo email code</p>
                     <p className="display mt-0.5 text-2xl font-semibold tracking-[0.2em] text-forest">{devCode}</p>
                   </div>
                   <button type="button" onClick={() => { setCode(devCode.split('')); confirm(devCode); }} className="btn-gold btn-sm">
@@ -274,7 +276,7 @@ export function VerifyPage() {
                 ))}
               </div>
 
-              <div className="mt-3 flex items-center justify-between text-[10px] font-bold text-muted">
+              <div className="mt-3 flex items-center justify-between text-[11px] font-bold text-muted">
                 <span className="inline-flex items-center gap-1">
                   <Clock size={11} /> {expired ? 'Code expired' : `Expires in ${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`}
                 </span>
@@ -289,10 +291,10 @@ export function VerifyPage() {
                 {submitting ? <Loader2 size={16} className="animate-spin" /> : <ShieldCheck size={15} />}
                 Verify Gmail
               </button>
-              <button type="button" onClick={() => setStep('email')} className="mt-2 w-full py-2 text-[10.5px] font-extrabold text-muted hover:text-ink">
-                Use a different account
+              <button type="button" onClick={() => setStep('email')} className="mt-2 w-full py-2 text-[11px] font-extrabold text-muted hover:text-ink">
+                Back to email
               </button>
-              <button type="button" onClick={skip} className="w-full py-2 text-[10.5px] font-extrabold text-muted/70 hover:text-ink">
+              <button type="button" onClick={skip} className="w-full py-2 text-[11px] font-extrabold text-muted hover:text-ink">
                 Skip for now
               </button>
             </div>
@@ -308,7 +310,7 @@ export function VerifyPage() {
                 {email || user.email} is now linked to your account. Your verified email badge is ready.
               </p>
               <div className="mx-auto mt-5 max-w-xs rounded-2xl border border-safe/15 bg-safe-soft/60 p-4">
-                <p className="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.14em] text-safe-deep">
+                <p className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-[0.14em] text-safe-deep">
                   <BadgeCheck size={13} /> Verified email
                 </p>
                 <p className="mt-1 text-[11px] font-semibold text-safe-deep/70">Verified email badge</p>

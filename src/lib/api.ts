@@ -18,7 +18,9 @@ type RequestOptions = {
 async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const res = await fetch(`${BASE}${path}`, {
     method: options.method || 'GET',
-    credentials: 'include',
+    // Only send cookies cross-origin when an absolute API origin is configured;
+    // same-origin deployments keep credentials scoped to this site.
+    credentials: ORIGIN ? 'include' : 'same-origin',
     headers: options.body ? { 'Content-Type': 'application/json' } : undefined,
     body: options.body ? JSON.stringify(options.body) : undefined,
     signal: options.signal,
@@ -39,7 +41,7 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
       data && typeof data === 'object' && 'error' in data
         ? String((data as { error: unknown }).error)
         : `Request failed (${res.status})`;
-    throw new ApiError(message, res.status);
+    throw new ApiError(message.slice(0, 300), res.status);
   }
 
   return data as T;
