@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
+  BadgeCheck,
   Bell,
   BellRing,
   Check,
@@ -25,6 +26,7 @@ const KIND_META: Record<string, { icon: typeof Bell; bg: string; text: string; l
   report: { icon: Flag, bg: 'bg-risk-soft', text: 'text-risk-deep', label: 'Buyer report' },
   watch: { icon: Bookmark, bg: 'bg-mint-soft', text: 'text-forest', label: 'Watchlist' },
   verify: { icon: ShieldCheck, bg: 'bg-gold-soft', text: 'text-gold-deep', label: 'Verification' },
+  ad: { icon: BadgeCheck, bg: 'bg-mint-soft', text: 'text-forest', label: 'Your ad' },
   system: { icon: BellRing, bg: 'bg-paper', text: 'text-forest', label: 'Trufynd' },
 };
 

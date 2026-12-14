@@ -6,6 +6,7 @@ import { bandMeta, cleanLocation, cn, formatPKR, timeAgo } from '../lib/format';
 import { safeImageUrl } from '../lib/url';
 import { SourceBadge } from './SourceBadge';
 import { SaveButton } from './SaveButton';
+import { ReportButton } from './ReportModal';
 import { TrustBar, getTrustLine } from './TrustBar';
 import { fallbackPhoto, representativePhoto } from '../lib/images';
 
@@ -85,8 +86,9 @@ export function ListingCard({
           )}
         </div>
 
-        <div className="absolute right-3 top-3">
-          <SaveButton uid={listing.uid} saved={listing.saved} />
+        <div className="absolute right-3 top-3 flex items-center gap-1.5">
+          {!listing.isOwner && <ReportButton uid={listing.uid} variant="icon" />}
+          <SaveButton uid={listing.uid} saved={listing.saved} alertEnabled={listing.alertEnabled} />
         </div>
 
         <div className="absolute bottom-3 left-3 flex items-center gap-1.5">
@@ -137,10 +139,11 @@ export function ListingCard({
               {trustLine}
             </p>
           </div>
-          <div className="mt-2.5 flex items-center text-[11px] font-bold text-muted">
+          <div className="mt-2.5 flex items-center justify-between gap-2 text-[11px] font-bold text-muted">
             <span className="inline-flex items-center gap-1">
               <Zap size={10} className="text-gold" /> Checked {timeAgo(listing.lastSeen)}
             </span>
+            <span className="text-forest group-hover:underline">View trust report →</span>
           </div>
         </div>
       </div>
@@ -214,7 +217,10 @@ export function ListingRow({ listing }: { listing: Listing }) {
           <span className="inline-flex items-center gap-1">
             <Zap size={10} className="text-gold" /> Checked {timeAgo(listing.lastSeen)}
           </span>
-          <SourceBadge source={listing.source} size="xs" />
+          <span className="inline-flex items-center gap-2">
+            <span className="text-forest group-hover:underline">View trust report →</span>
+            <SourceBadge source={listing.source} size="xs" />
+          </span>
         </div>
       </div>
     </Link>

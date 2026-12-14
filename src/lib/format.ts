@@ -111,6 +111,16 @@ export const SOURCE_META: Record<string, SourceMeta> = {
     markLogo: '/img/sources/olx-mark.svg',
     markLogoLight: '/img/sources/olx-white-mark.svg',
   },
+  trufynd: {
+    label: 'Trufynd',
+    short: 'TF',
+    color: '#B45309',
+    mark: 'T',
+    logo: '',
+    logoLight: '',
+    markLogo: '',
+    markLogoLight: '',
+  },
 };
 
 export function sourceMeta(source: string): SourceMeta {

@@ -15,6 +15,10 @@ import { ReferralPage } from './pages/Referral';
 import { AffiliatePage } from './pages/Affiliate';
 import { WelcomePage } from './pages/Welcome';
 import { ReportsPage } from './pages/Reports';
+import { VerificationPage } from './pages/Verification';
+import { MyAdsPage } from './pages/MyAds';
+import { AdFormPage } from './pages/AdForm';
+import { AdminPage } from './pages/Admin';
 import { NotFoundPage } from './pages/NotFound';
 import { ErrorBoundary } from './components/ErrorBoundary';
 
@@ -39,6 +43,11 @@ export default function App() {
               <Route path="/watchlist" element={<WatchlistPage />} />
               <Route path="/alerts" element={<AlertsPage />} />
               <Route path="/verify" element={<VerifyPage />} />
+              <Route path="/verification" element={<VerificationPage />} />
+              <Route path="/post-ad" element={<AdFormPage />} />
+              <Route path="/my-ads" element={<MyAdsPage />} />
+              <Route path="/my-ads/:uid/edit" element={<AdFormPage />} />
+              <Route path="/admin" element={<AdminPage />} />
               <Route path="/trust" element={<TrustGuidePage />} />
               <Route path="/referral" element={<ReferralPage />} />
               <Route path="/affiliate" element={<AffiliatePage />} />

@@ -44,8 +44,8 @@ const CHECKS = [
     weight: 15,
     icon: UserRoundCheck,
     title: 'Seller history',
-    copy: 'A named agency, a matched marketplace profile, public reviews and a verified email all make the seller easier to trace.',
-    evidence: ['“Matched seller trust: 81/100”', '“Agency: Property Links”', '“Email verified +15 points”'],
+    copy: 'A named agency, a matched marketplace profile and public reviews help trace marketplace sellers. Trufynd advertisers earn the full seller score after mobile OTP + approved CNIC verification.',
+    evidence: ['“Matched seller trust: 81/100”', '“Mobile number verified”', '“CNIC approved · verified advertiser +15 points”'],
   },
   {
     key: 'reports',

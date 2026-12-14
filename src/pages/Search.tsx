@@ -22,7 +22,8 @@ import { cn, formatPKR, sourceMeta } from '../lib/format';
 
 const SORTS = [
   { value: 'recommended', label: 'Recommended' },
-  { value: 'trust', label: 'Trust score' },
+  { value: 'trust', label: 'Score: high to low' },
+  { value: 'risk', label: 'Score: low to high' },
   { value: 'price_asc', label: 'Price: low to high' },
   { value: 'price_desc', label: 'Price: high to low' },
   { value: 'newest', label: 'Newest first' },
@@ -63,6 +64,8 @@ export function SearchPage() {
       maxPrice: num('maxPrice'),
       beds: num('beds'),
       band: searchParams.get('band') || undefined,
+      minScore: num('minScore'),
+      maxScore: num('maxScore'),
       source: searchParams.get('source') || undefined,
       sort: searchParams.get('sort') || 'recommended',
       page: num('page') || 1,
@@ -150,6 +153,12 @@ export function SearchPage() {
   if (filters.maxPrice) activeChips.push({ key: 'price', label: `Under ${formatPKR(filters.maxPrice, { compact: true })}`, clear: () => update({ maxPrice: undefined }) });
   if (filters.minPrice) activeChips.push({ key: 'min', label: `Above ${formatPKR(filters.minPrice, { compact: true })}`, clear: () => update({ minPrice: undefined }) });
   if (filters.band) activeChips.push({ key: 'band', label: filters.band === 'safe' ? 'Safe only' : filters.band === 'high' ? 'High risk only' : 'Caution only', clear: () => update({ band: undefined }) });
+  if (filters.minScore !== undefined || filters.maxScore !== undefined) {
+    const min = filters.minScore ?? 0;
+    const max = filters.maxScore ?? 100;
+    const label = min === 0 && max === 39 ? 'Low score · 0–39' : min === 70 && max === 100 ? 'High score · 70–100' : `Score ${min}–${max}`;
+    activeChips.push({ key: 'score', label, clear: () => update({ minScore: undefined, maxScore: undefined }) });
+  }
   if (filters.source) activeChips.push({ key: 'source', label: sourceMeta(filters.source).label, clear: () => update({ source: undefined }) });
   if (filters.q) activeChips.push({ key: 'q', label: `“${filters.q}”`, clear: () => update({ q: undefined }) });
 

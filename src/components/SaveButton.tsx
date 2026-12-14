@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Bookmark, BookmarkCheck, Loader2 } from 'lucide-react';
 import { api, ApiError } from '../lib/api';
@@ -9,12 +9,14 @@ import { cn } from '../lib/format';
 export function SaveButton({
   uid,
   saved: initialSaved,
+  alertEnabled,
   variant = 'icon',
   onChange,
   className,
 }: {
   uid: string;
   saved?: boolean;
+  alertEnabled?: boolean;
   variant?: 'icon' | 'button';
   onChange?: (saved: boolean) => void;
   className?: string;
@@ -25,6 +27,10 @@ export function SaveButton({
   const location = useLocation();
   const [saved, setSaved] = useState(Boolean(initialSaved));
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    setSaved(Boolean(initialSaved));
+  }, [initialSaved]);
 
   const toggle = async (event: React.MouseEvent) => {
     event.preventDefault();
@@ -40,9 +46,16 @@ export function SaveButton({
     setSaved(next);
     onChange?.(next);
     try {
-      if (next) await api.post(`/watchlist/${uid}`);
+      if (next) await api.post(`/watchlist/${uid}`, { alert: true });
       else await api.del(`/watchlist/${uid}`);
-      toast(next ? 'Saved. We will watch this listing for changes.' : 'Removed from your watchlist.', 'success');
+      toast(
+        next
+          ? alertEnabled === false
+            ? 'Saved with price alerts turned off. You can enable them on the listing page.'
+            : 'Saved. We will watch this listing and alert you to price changes and new reports.'
+          : 'Removed from your watchlist.',
+        'success',
+      );
       window.dispatchEvent(new Event('tf:watchlist-changed'));
     } catch (err) {
       setSaved(!next);
@@ -78,7 +91,8 @@ export function SaveButton({
           : 'border-white/40 bg-cream/90 text-ink/70 hover:bg-surface hover:text-forest',
         className,
       )}
-      aria-label={saved ? 'Remove from watchlist' : 'Save listing'}
+      aria-label={saved ? 'Remove from watchlist' : 'Save listing and set alert'}
+      title={saved ? 'Saved — remove from watchlist' : 'Save & set alert'}
       aria-pressed={saved}
     >
       {loading ? <Loader2 size={15} className="animate-spin" /> : saved ? <BookmarkCheck size={16} /> : <Bookmark size={16} />}

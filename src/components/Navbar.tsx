@@ -2,12 +2,15 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   Bell,
+  BadgeCheck,
   Bookmark,
   ChevronDown,
   LogOut,
   Menu,
+  Plus,
   Search,
   ShieldCheck,
+  Upload,
   UserRound,
   X,
 } from 'lucide-react';
@@ -19,6 +22,7 @@ import { cn, initials } from '../lib/format';
 
 const LINKS = [
   { to: '/search', label: 'Explore listings' },
+  { to: '/post-ad', label: 'Post an ad' },
   { to: '/assistant', label: 'Assistant' },
   { to: '/trust', label: 'How trust works' },
   { to: '/watchlist', label: 'Watchlist' },
@@ -159,6 +163,20 @@ export function Navbar() {
                     </div>
                     <div className="my-1 h-px bg-line/70" />
                     <Link
+                      to="/my-ads"
+                      role="menuitem"
+                      className="flex items-center gap-2.5 rounded-[7px] px-2.5 py-2 text-[13px] font-medium text-ink/80 transition-colors hover:bg-paper hover:text-ink"
+                    >
+                      <BadgeCheck size={15} className="text-muted" /> My ads
+                    </Link>
+                    <Link
+                      to="/post-ad"
+                      role="menuitem"
+                      className="flex items-center gap-2.5 rounded-[7px] px-2.5 py-2 text-[13px] font-medium text-ink/80 transition-colors hover:bg-paper hover:text-ink"
+                    >
+                      <Plus size={15} className="text-muted" /> Post an ad
+                    </Link>
+                    <Link
                       to="/watchlist"
                       role="menuitem"
                       className="flex items-center gap-2.5 rounded-[7px] px-2.5 py-2 text-[13px] font-medium text-ink/80 transition-colors hover:bg-paper hover:text-ink"
@@ -174,6 +192,13 @@ export function Navbar() {
                       {unread > 0 && (
                         <span className="ml-auto bg-risk-soft px-1.5 py-0.5 text-[11px] font-semibold leading-none text-risk-deep">{unread}</span>
                       )}
+                    </Link>
+                    <Link
+                      to="/verification"
+                      role="menuitem"
+                      className="flex items-center gap-2.5 rounded-[7px] px-2.5 py-2 text-[13px] font-medium text-ink/80 transition-colors hover:bg-paper hover:text-ink"
+                    >
+                      <Upload size={15} className="text-muted" /> Advertiser verification
                     </Link>
                     <Link
                       to="/verify"
@@ -236,6 +261,8 @@ export function Navbar() {
                 {link.label}
               </NavLink>
             ))}
+            <Link to="/my-ads" className="rounded-2xl px-4 py-3 text-sm font-extrabold text-ink/75 hover:bg-paper">My ads</Link>
+            <Link to="/verification" className="rounded-2xl px-4 py-3 text-sm font-extrabold text-ink/75 hover:bg-paper">Advertiser verification</Link>
             <Link to="/alerts" className="flex items-center justify-between rounded-2xl px-4 py-3 text-sm font-extrabold text-ink/75 hover:bg-paper">
               Alerts {unread > 0 && <span className="rounded-full bg-risk-soft px-2 py-0.5 text-[11px] font-semibold text-risk-deep">{unread}</span>}
             </Link>

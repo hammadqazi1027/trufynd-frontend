@@ -54,11 +54,36 @@ export function FilterPanel({
 }) {
   const [minPrice, setMinPrice] = useState(filters.minPrice ? String(filters.minPrice) : '');
   const [maxPrice, setMaxPrice] = useState(filters.maxPrice ? String(filters.maxPrice) : '');
+  const [minScore, setMinScore] = useState(filters.minScore !== undefined ? String(filters.minScore) : '');
+  const [maxScore, setMaxScore] = useState(filters.maxScore !== undefined ? String(filters.maxScore) : '');
 
   useEffect(() => {
     setMinPrice(filters.minPrice ? String(filters.minPrice) : '');
     setMaxPrice(filters.maxPrice ? String(filters.maxPrice) : '');
   }, [filters.minPrice, filters.maxPrice]);
+
+  useEffect(() => {
+    setMinScore(filters.minScore !== undefined ? String(filters.minScore) : '');
+    setMaxScore(filters.maxScore !== undefined ? String(filters.maxScore) : '');
+  }, [filters.minScore, filters.maxScore]);
+
+  const applyScore = () => {
+    let min = minScore === '' ? undefined : Math.max(0, Math.min(100, Number(minScore)));
+    let max = maxScore === '' ? undefined : Math.max(0, Math.min(100, Number(maxScore)));
+    if (min !== undefined && max !== undefined && min > max) {
+      [min, max] = [max, min];
+      setMinScore(String(min));
+      setMaxScore(String(max));
+    }
+    onChange({ minScore: min, maxScore: max, page: 1 });
+  };
+
+  const scorePresets = [
+    { label: 'Any score', min: undefined as number | undefined, max: undefined as number | undefined },
+    { label: 'Low score · 0–39', min: 0, max: 39 },
+    { label: 'Caution · 40–69', min: 40, max: 69 },
+    { label: 'High score · 70–100', min: 70, max: 100 },
+  ];
 
   const cities = meta?.cities?.filter((c) => c.count > 0) || [];
   const isCars = filters.group === 'cars';
@@ -258,6 +283,60 @@ export function FilterPanel({
             </div>
           </section>
         )}
+
+        <section className="border-t border-line/70 px-5 py-5">
+          <p className="label">Trust score (0–100)</p>
+          <div className="grid grid-cols-2 gap-1.5">
+            {scorePresets.map((preset) => {
+              const active =
+                preset.min === undefined && preset.max === undefined
+                  ? filters.minScore === undefined && filters.maxScore === undefined
+                  : filters.minScore === preset.min && filters.maxScore === preset.max;
+              return (
+                <button
+                  key={preset.label}
+                  type="button"
+                  onClick={() => onChange({ minScore: preset.min, maxScore: preset.max, page: 1 })}
+                  className={cn(
+                    'px-2 py-2 text-[11px] font-bold transition',
+                    active ? 'bg-forest text-white' : 'bg-paper text-ink/70 hover:bg-surface hover:text-ink',
+                    preset.min === undefined && 'col-span-2',
+                  )}
+                >
+                  {preset.label}
+                </button>
+              );
+            })}
+          </div>
+          <div className="mt-2.5 flex items-center gap-2">
+            <input
+              value={minScore}
+              onChange={(event) => setMinScore(event.target.value.replace(/\D/g, '').slice(0, 3))}
+              onBlur={applyScore}
+              onKeyDown={(event) => event.key === 'Enter' && applyScore()}
+              placeholder="Min score"
+              inputMode="numeric"
+              maxLength={3}
+              className="field min-w-0 px-3 py-2.5 text-[13px]"
+              aria-label="Minimum trust score"
+            />
+            <span className="text-muted">–</span>
+            <input
+              value={maxScore}
+              onChange={(event) => setMaxScore(event.target.value.replace(/\D/g, '').slice(0, 3))}
+              onBlur={applyScore}
+              onKeyDown={(event) => event.key === 'Enter' && applyScore()}
+              placeholder="Max score"
+              inputMode="numeric"
+              maxLength={3}
+              className="field min-w-0 px-3 py-2.5 text-[13px]"
+              aria-label="Maximum trust score"
+            />
+          </div>
+          <p className="mt-1.5 text-[11px] leading-4 text-muted">
+            Find high-trust ads (70+) or inspect low-score ads (below 40) for fraud signals.
+          </p>
+        </section>
 
         <section className="border-t border-line/70 px-5 py-5">
           <p className="label">Trust level</p>

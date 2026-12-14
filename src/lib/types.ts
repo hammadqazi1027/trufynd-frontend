@@ -16,6 +16,7 @@ export interface Factor {
   matches?: string[];
   romanUrdu?: string[];
   trustScore?: number | null;
+  verifiedAdvertiser?: boolean;
   openReports?: number;
 }
 
@@ -56,6 +57,8 @@ export interface Seller {
   memberSince: string | null;
   activeAds: number | null;
   phones: SellerPhone[];
+  verifiedAdvertiser?: boolean;
+  isOwner?: boolean;
 }
 
 export interface PriceObservation {
@@ -109,6 +112,11 @@ export interface Listing {
   lastSeen: string | null;
   sourceCreatedAt: string | null;
   sourceUpdatedAt: string | null;
+  origin?: string;
+  isTrufyndAd?: boolean;
+  adStatus?: string;
+  isOwner?: boolean;
+  alertEnabled?: boolean;
   saved: boolean;
   reported: boolean;
   phones?: SellerPhone[];
@@ -134,6 +142,8 @@ export interface SearchFilters {
   maxPrice?: number;
   beds?: number;
   band?: string;
+  minScore?: number;
+  maxScore?: number;
   source?: string;
   sort?: string;
   page?: number;
@@ -199,6 +209,81 @@ export interface User {
   phoneVerified: boolean;
   emailVerified?: boolean;
   createdAt?: string;
+}
+
+export interface UploadResult {
+  id: number;
+  kind: string;
+  originalName: string;
+  mimeType: string;
+  size: number;
+  private: boolean;
+  url: string | null;
+}
+
+export interface ReportProof {
+  id: number;
+  name: string;
+  mime: string;
+  size?: number;
+}
+
+export interface PhoneVerificationStatus {
+  phone: string | null;
+  verified: boolean;
+  verifiedAt: string | null;
+  pending: { phone: string; expiresAt: string; attempts: number; locked: boolean } | null;
+}
+
+export interface CnicStatus {
+  submitted: boolean;
+  status: 'none' | 'pending' | 'approved' | 'rejected' | string;
+  maskedCnic: string | null;
+  cnicName: string | null;
+  reviewNote: string | null;
+  reviewedAt: string | null;
+  submittedAt: string | null;
+  updatedAt: string | null;
+  phoneVerified: boolean;
+  approved: boolean;
+  canPostAd: boolean;
+}
+
+export interface VerificationStatus {
+  phone: PhoneVerificationStatus;
+  cnic: CnicStatus;
+  canPostAd: boolean;
+}
+
+export interface UserAdEdit {
+  uid: string;
+  title: string;
+  description: string;
+  purpose: string;
+  group: string;
+  categorySlug: string;
+  categoryName: string;
+  price: number;
+  city: string | null;
+  location: string | null;
+  lat: number | null;
+  lng: number | null;
+  area: number | null;
+  areaValue: number | null;
+  areaUnit: string | null;
+  rooms: number | null;
+  baths: number | null;
+  images: string[];
+  imageIds: number[];
+  imageCount: number;
+  attrs: Record<string, unknown>;
+  car: Record<string, unknown> | null;
+  adStatus: string;
+  score: number | null;
+  band: Band | null;
+  factors: Factor[];
+  firstSeen?: string | null;
+  lastSeen?: string | null;
 }
 
 export interface Meta {

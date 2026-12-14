@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { ArrowUpRight, Flag } from 'lucide-react';
 import { api } from '../lib/api';
+import type { ReportProof } from '../lib/types';
 import { useAuth } from '../context/AuthContext';
 import { DataTable } from '../components/DataTable';
 import { EmptyState } from '../components/EmptyState';
@@ -17,6 +18,8 @@ interface ReportRow {
   title: string | null;
   price: number | null;
   city: string | null;
+  proof_count?: number;
+  proofs?: ReportProof[];
 }
 
 const REASON_LABEL: Record<string, string> = {
@@ -78,6 +81,22 @@ export function ReportsPage() {
             },
             { key: 'reason', label: 'Reason', render: (row) => <span className="font-bold">{REASON_LABEL[row.reason] || row.reason}</span> },
             { key: 'comment', label: 'Comment', render: (row) => <span className="line-clamp-2 max-w-[280px] text-muted">{row.comment || '—'}</span> },
+            {
+              key: 'proof',
+              label: 'Proof',
+              render: (row) => row.proof_count ? (
+                <span className="inline-flex flex-col gap-0.5">
+                  <span className="w-fit border border-safe/25 bg-safe-soft px-2 py-0.5 text-[10.5px] font-bold text-safe-deep">
+                    {row.proof_count} file{row.proof_count === 1 ? '' : 's'}
+                  </span>
+                  {row.proofs && row.proofs.length > 0 && (
+                    <span className="max-w-[180px] truncate text-[10.5px] text-muted" title={row.proofs.map((p) => p.name).join(', ')}>
+                      {row.proofs.map((p) => p.name).join(', ')}
+                    </span>
+                  )}
+                </span>
+              ) : <span className="text-muted">—</span>,
+            },
             {
               key: 'status',
               label: 'Status',

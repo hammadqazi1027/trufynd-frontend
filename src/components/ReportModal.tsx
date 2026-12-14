@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { AlertTriangle, CheckCircle2, Flag, Loader2, X } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Flag, Loader2, Paperclip, Trash2, X } from 'lucide-react';
 import { api, ApiError } from '../lib/api';
+import type { UploadResult } from '../lib/types';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { cn } from '../lib/format';
@@ -20,16 +21,19 @@ export function ReportButton({
   uid,
   onScoreChange,
   className,
+  variant = 'button',
 }: {
   uid: string;
   onScoreChange?: (score: number, band: string) => void;
   className?: string;
+  variant?: 'button' | 'icon';
 }) {
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState('');
   const [comment, setComment] = useState('');
+  const [proofs, setProofs] = useState<File[]>([]);
   const [submitting, setSubmitting] = useState(false);
-  const [result, setResult] = useState<{ score: number; openReports: number } | null>(null);
+  const [result, setResult] = useState<{ score: number; openReports: number; proofCount?: number } | null>(null);
   const { user } = useAuth();
   const { toast } = useToast();
   const navigate = useNavigate();
@@ -59,6 +63,28 @@ export function ReportButton({
     setResult(null);
     setReason('');
     setComment('');
+    setProofs([]);
+  };
+
+  const addProofs = (files: FileList | null) => {
+    if (!files || files.length === 0) return;
+    const next: File[] = [];
+    for (const file of Array.from(files)) {
+      if (proofs.length + next.length >= 5) {
+        toast('You can attach up to 5 proof files.', 'error');
+        break;
+      }
+      if (!/^(image\/(jpeg|png|webp)|application\/pdf)$/i.test(file.type)) {
+        toast(`${file.name}: use a JPG, PNG, WebP image or PDF.`, 'error');
+        continue;
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        toast(`${file.name}: each proof file must be 5 MB or smaller.`, 'error');
+        continue;
+      }
+      next.push(file);
+    }
+    if (next.length) setProofs((prev) => [...prev, ...next].slice(0, 5));
   };
 
   const submit = async () => {
@@ -68,14 +94,24 @@ export function ReportButton({
     }
     setSubmitting(true);
     try {
-      const res = await api.post<{ score: number; band: string; openReports: number }>(`/listings/${uid}/report`, {
-        reason,
-        comment,
-      });
-      setResult({ score: res.score, openReports: res.openReports });
+      const proofIds: number[] = [];
+      for (const file of proofs) {
+        const uploaded = await api.upload<UploadResult>('/uploads?kind=report_proof', file);
+        proofIds.push(uploaded.id);
+      }
+      const res = await api.post<{ score: number; band: string; openReports: number; proofCount?: number }>(
+        `/listings/${uid}/report`,
+        { reason, comment, proofIds },
+      );
+      setResult({ score: res.score, openReports: res.openReports, proofCount: res.proofCount ?? proofIds.length });
       onScoreChange?.(res.score, res.band);
       window.dispatchEvent(new Event('tf:alerts-changed'));
-      toast('Report received. The trust score has been recalculated.', 'success');
+      toast(
+        proofIds.length
+          ? `Report received with ${proofIds.length} proof file${proofIds.length === 1 ? '' : 's'}. The trust score has been recalculated.`
+          : 'Report received. The trust score has been recalculated.',
+        'success',
+      );
     } catch (err) {
       toast(err instanceof ApiError ? err.message : 'Could not submit the report.', 'error');
     } finally {
@@ -85,9 +121,28 @@ export function ReportButton({
 
   return (
     <>
-      <button type="button" onClick={start} className={cn('btn-outline', className)}>
-        <Flag size={15} /> Report
-      </button>
+      {variant === 'icon' ? (
+        <button
+          type="button"
+          onClick={(event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            start();
+          }}
+          className={cn(
+            'grid h-10 w-10 place-items-center rounded-[7px] border border-white/40 bg-cream/90 text-ink/70 backdrop-blur transition hover:bg-surface hover:text-risk-deep',
+            className,
+          )}
+          aria-label="Report listing"
+          title="Report listing"
+        >
+          <Flag size={15} />
+        </button>
+      ) : (
+        <button type="button" onClick={start} className={cn('btn-outline', className)}>
+          <Flag size={15} /> Report
+        </button>
+      )}
 
       {open &&
         createPortal(
@@ -139,8 +194,9 @@ export function ReportButton({
                     </div>
                   </div>
                   <p className="mt-4 text-xs leading-5 text-muted">
-                    Trufynd never removes an ad automatically. The seller can still respond or raise the score by
-                    verifying their email address.
+                    {result.proofCount ? `${result.proofCount} proof file${result.proofCount === 1 ? '' : 's'} attached for review. ` : ''}
+                    Trufynd never removes an ad automatically. A moderator reviews reports and their proof before any
+                    listing is removed.
                   </p>
                   <button type="button" onClick={() => setOpen(false)} className="btn-primary mt-5 w-full">
                     Done
@@ -190,13 +246,55 @@ export function ReportButton({
                       className="field resize-none"
                     />
                   </label>
+
+                  <div className="mt-4">
+                    <span className="label">Submit proof <span className="font-normal normal-case text-muted">(optional, up to 5 files)</span></span>
+                    <label className="mt-1.5 flex cursor-pointer items-center justify-center gap-2 border border-dashed border-line bg-paper px-4 py-4 text-center transition hover:border-forest/30">
+                      <input
+                        type="file"
+                        multiple
+                        accept="image/jpeg,image/png,image/webp,application/pdf"
+                        className="hidden"
+                        onChange={(event) => {
+                          addProofs(event.target.files);
+                          event.target.value = '';
+                        }}
+                      />
+                      <Paperclip size={16} className="text-forest/60" />
+                      <span className="text-[12px] font-bold text-ink/80">Attach screenshot or PDF proof</span>
+                    </label>
+                    {proofs.length > 0 && (
+                      <ul className="mt-2 space-y-1.5">
+                        {proofs.map((file, index) => (
+                          <li key={`${file.name}-${index}`} className="flex items-center justify-between gap-2 border border-line bg-paper px-3 py-2">
+                            <span className="min-w-0 truncate text-[11.5px] font-semibold text-ink/75">
+                              {file.name} <span className="text-muted">· {(file.size / 1024 / 1024).toFixed(2)} MB</span>
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => setProofs((prev) => prev.filter((_, i) => i !== index))}
+                              className="grid h-7 w-7 shrink-0 place-items-center text-risk-deep hover:bg-risk-soft"
+                              aria-label={`Remove ${file.name}`}
+                            >
+                              <Trash2 size={13} />
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                    <p className="mt-1.5 text-[11px] leading-4 text-muted">
+                      Examples: chat screenshot, payment request, or the original ad the photos were copied from. Proof
+                      files are visible only to you and moderators.
+                    </p>
+                  </div>
+
                   <div className="mt-5 flex gap-2">
                     <button type="button" onClick={() => setOpen(false)} className="btn-outline flex-1">
                       Cancel
                     </button>
                     <button type="button" onClick={submit} disabled={submitting || !reason} className="btn-primary flex-1">
                       {submitting ? <Loader2 size={16} className="animate-spin" /> : <Flag size={15} />}
-                      Submit report
+                      {submitting && proofs.length > 0 ? 'Uploading proof…' : 'Submit report'}
                     </button>
                   </div>
                 </>

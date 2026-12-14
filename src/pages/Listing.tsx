@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   ArrowUpRight,
+  BadgeCheck,
   Bath,
   BedDouble,
   Building2,
@@ -10,6 +11,8 @@ import {
   CarFront,
   ChevronLeft,
   ChevronRight,
+  CirclePause,
+  CirclePlay,
   Clock,
   ExternalLink,
   Flag,
@@ -18,16 +21,21 @@ import {
   Lock,
   MapPin,
   Maximize,
+  Pencil,
   Phone,
   ShieldAlert,
   ShieldCheck,
   Star,
+  Trash2,
   TrendingDown,
   X,
   Zap,
 } from 'lucide-react';
 import type { Listing } from '../lib/types';
 import { api, ApiError } from '../lib/api';
+import { useToast } from '../context/ToastContext';
+import { AlertButton } from '../components/AlertButton';
+import { ConfirmDialog } from '../components/ConfirmDialog';
 import { BandBadge } from '../components/BandBadge';
 import { SourceBadge } from '../components/SourceBadge';
 import { SaveButton } from '../components/SaveButton';
@@ -208,11 +216,15 @@ function Gallery({ images: inputImages, title, group }: { images: string[]; titl
 
 export function ListingPage() {
   const { uid = '' } = useParams();
+  const { toast } = useToast();
+  const navigate = useNavigate();
   const [listing, setListing] = useState<Listing | null>(null);
   const [similar, setSimilar] = useState<Listing[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [expanded, setExpanded] = useState(false);
+  const [busyAction, setBusyAction] = useState('');
+  const [confirmDelete, setConfirmDelete] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -245,6 +257,34 @@ export function ListingPage() {
     };
   }, [uid]);
 
+  const ownerAction = async (action: 'activate' | 'pause' | 'sold') => {
+    setBusyAction(action);
+    try {
+      await api.post(`/user-ads/${uid}/${action}`);
+      toast(action === 'activate' ? 'Ad is now live.' : action === 'pause' ? 'Ad paused.' : 'Ad marked as sold.', 'success');
+      await load();
+    } catch (err) {
+      toast(err instanceof ApiError ? err.message : 'Could not update this ad.', 'error');
+      if (err instanceof ApiError && err.status === 403) {
+        window.setTimeout(() => window.location.assign('/verification'), 900);
+      }
+    } finally {
+      setBusyAction('');
+    }
+  };
+
+  const deleteAd = async () => {
+    setBusyAction('delete');
+    try {
+      await api.del(`/user-ads/${uid}`);
+      toast('Ad deleted.', 'success');
+      navigate('/my-ads', { replace: true });
+    } catch (err) {
+      toast(err instanceof ApiError ? err.message : 'Could not delete this ad.', 'error');
+      setBusyAction('');
+    }
+  };
+
   if (loading) return <DetailSkeleton />;
 
   if (error || !listing) {
@@ -262,6 +302,10 @@ export function ListingPage() {
 
   const listingData = listing;
   const sourceUrl = safeMarketplaceUrl(listingData.url);
+  const isTrufyndAd = Boolean(listingData.isTrufyndAd) || listingData.origin === 'trufynd' || listingData.source === 'trufynd';
+  const isOwner = Boolean(listingData.isOwner);
+  const adStatus = listingData.adStatus || 'active';
+  const statusLabel: Record<string, string> = { draft: 'Draft', active: 'Live', paused: 'Paused', sold: 'Sold' };
   const seller = listingData.seller || {
     sellerId: null,
     name: listingData.agencyName || listingData.sellerName || 'Marketplace seller',
@@ -331,10 +375,21 @@ export function ListingPage() {
       </div>
 
       <div className="mt-5 flex flex-wrap items-center gap-2">
-        <SourceBadge source={listingData.source} />
+        <SourceBadge source={listingData.source} label={isTrufyndAd ? 'Trufynd ad' : undefined} />
         {listingData.isVerified && (
           <span className="inline-flex items-center gap-1.5 border border-safe/20 bg-safe-soft px-2.5 py-1.5 text-[11px] font-bold text-safe-deep">
-            <ShieldCheck size={12} /> Source verified
+            {isTrufyndAd ? <BadgeCheck size={12} /> : <ShieldCheck size={12} />}
+            {isTrufyndAd ? 'Verified advertiser' : 'Source verified'}
+          </span>
+        )}
+        {isTrufyndAd && (
+          <span className="inline-flex items-center border border-line bg-paper px-2.5 py-1.5 text-[11px] font-bold text-muted">
+            Hosted on Trufynd
+          </span>
+        )}
+        {isOwner && (
+          <span className="inline-flex items-center border border-gold/30 bg-gold-soft px-2.5 py-1.5 text-[11px] font-bold text-gold-deep">
+            Your ad · {statusLabel[adStatus] || adStatus}
           </span>
         )}
         <BandBadge band={listingData.band} score={listingData.score} size="sm" />
@@ -368,25 +423,77 @@ export function ListingPage() {
         </div>
       </div>
 
-      <div className="mt-5 flex flex-wrap gap-2">
-        <SaveButton uid={listingData.uid} saved={listingData.saved} variant="button" />
-        <ReportButton
-          uid={listingData.uid}
-          onScoreChange={() => {
-            load();
-            window.dispatchEvent(new Event('tf:alerts-changed'));
-          }}
-        />
-        <a
-          href={sourceUrl || undefined}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-disabled={!sourceUrl}
-          className="btn-primary"
-        >
-          View original ad <ExternalLink size={14} />
-        </a>
-      </div>
+      {isOwner ? (
+        <div className="mt-5 flex flex-wrap items-center gap-2 border border-line bg-cream p-3">
+          <span className="text-[11.5px] font-bold text-ink/70">
+            Owner controls
+            {adStatus !== 'active' && <span className="ml-1 font-semibold text-caution-deep">· only visible to you</span>}
+          </span>
+          {(adStatus === 'draft' || adStatus === 'paused') && (
+            <button type="button" onClick={() => ownerAction('activate')} disabled={busyAction !== ''} className="btn-primary btn-sm">
+              <CirclePlay size={14} /> Activate ad
+            </button>
+          )}
+          {adStatus === 'active' && (
+            <>
+              <button type="button" onClick={() => ownerAction('pause')} disabled={busyAction !== ''} className="btn-outline btn-sm">
+                <CirclePause size={14} /> Pause
+              </button>
+              <button type="button" onClick={() => ownerAction('sold')} disabled={busyAction !== ''} className="btn-outline btn-sm">
+                Mark sold
+              </button>
+            </>
+          )}
+          {adStatus !== 'sold' && (
+            <Link to={`/my-ads/${listingData.uid}/edit`} className="btn-outline btn-sm">
+              <Pencil size={14} /> Edit ad
+            </Link>
+          )}
+          <button type="button" onClick={() => setConfirmDelete(true)} disabled={busyAction !== ''} className="btn-ghost btn-sm text-risk-deep">
+            <Trash2 size={14} /> Delete
+          </button>
+        </div>
+      ) : (
+        <div className="mt-5 flex flex-wrap gap-2">
+          <SaveButton
+            uid={listingData.uid}
+            saved={listingData.saved}
+            alertEnabled={listingData.alertEnabled}
+            variant="button"
+            onChange={(saved) =>
+              setListing((prev) => (prev ? { ...prev, saved, alertEnabled: saved ? true : false } : prev))
+            }
+          />
+          <AlertButton
+            uid={listingData.uid}
+            saved={listingData.saved}
+            alertEnabled={listingData.alertEnabled}
+            onChange={({ saved, alertEnabled }) =>
+              setListing((prev) => (prev ? { ...prev, saved, alertEnabled } : prev))
+            }
+          />
+          <ReportButton
+            uid={listingData.uid}
+            onScoreChange={() => {
+              load();
+              window.dispatchEvent(new Event('tf:alerts-changed'));
+            }}
+          />
+          {isTrufyndAd ? (
+            <span className="btn-outline pointer-events-none opacity-70">Trufynd-hosted ad</span>
+          ) : (
+            <a
+              href={sourceUrl || undefined}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-disabled={!sourceUrl}
+              className="btn-primary"
+            >
+              View original ad <ExternalLink size={14} />
+            </a>
+          )}
+        </div>
+      )}
 
       <div
         className={cn(
@@ -442,8 +549,8 @@ export function ListingPage() {
 
             <div className="mt-4 flex flex-col gap-2 border-t border-line pt-4 sm:flex-row sm:items-center sm:justify-between">
               <p className="max-w-lg text-[11px] leading-5 text-muted">
-                This is an automatic check, not an accusation or a guarantee. The seller can raise the score by
-                verifying their details.
+                This is an automatic check, not an accusation or a guarantee. Each check above shows the reason and the
+                evidence used. {isTrufyndAd ? 'Verified advertisers earn the full seller score with a verified mobile number and approved CNIC.' : 'The seller can raise the score by verifying their details.'}
               </p>
               <Link
                 to="/trust"
@@ -577,14 +684,18 @@ export function ListingPage() {
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-1.5">
                   <p className="truncate text-[15px] font-semibold">{seller.name}</p>
-                  {seller.marketplaceVerified && <ShieldCheck size={14} className="shrink-0 text-safe" />}
+                  {seller.marketplaceVerified && (isTrufyndAd ? <BadgeCheck size={14} className="shrink-0 text-safe" /> : <ShieldCheck size={14} className="shrink-0 text-safe" />)}
                 </div>
                 <p className="mt-0.5 text-[11px] font-semibold capitalize text-muted">
-                  {seller.sellerType} · {seller.agencyName || seller.source}
+                  {seller.sellerType} · {seller.agencyName || (isTrufyndAd ? 'Trufynd' : seller.source)}
                 </p>
                 {seller.rating ? (
                   <p className="mt-1 inline-flex items-center gap-1 text-[11px] font-bold text-gold-deep">
                     <Star size={11} fill="currentColor" /> {seller.rating.toFixed(1)} · {seller.reviewCount} reviews
+                  </p>
+                ) : isTrufyndAd ? (
+                  <p className="mt-1 inline-flex items-center gap-1 text-[11px] font-bold text-safe-deep">
+                    <BadgeCheck size={12} /> {seller.verifiedAdvertiser ? 'Verified by mobile + CNIC' : 'Verification incomplete'}
                   </p>
                 ) : (
                   <p className="mt-1 text-[11px] font-semibold text-muted">No public reviews matched</p>
@@ -606,7 +717,9 @@ export function ListingPage() {
                 />
               </div>
               <p className="mt-2 text-[11px] leading-5 text-muted">
-                Built from profile completeness, reviews, tenure and active inventory.
+                {isTrufyndAd
+                  ? 'Trufynd advertiser score: mobile verification and approved CNIC earn the full 15/15 seller points.'
+                  : 'Built from profile completeness, reviews, tenure and active inventory.'}
               </p>
             </div>
 
@@ -646,15 +759,21 @@ export function ListingPage() {
               )}
             </div>
 
-            <a
-              href={sourceUrl || undefined}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-disabled={!sourceUrl}
-              className="btn-primary mt-4 w-full"
-            >
-              Contact on {listingData.sourceLabel} <ArrowUpRight size={14} />
-            </a>
+            {isTrufyndAd ? (
+              <div className="btn-outline pointer-events-none mt-4 w-full justify-center opacity-80">
+                <BadgeCheck size={14} /> Trufynd-hosted ad
+              </div>
+            ) : (
+              <a
+                href={sourceUrl || undefined}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-disabled={!sourceUrl}
+                className="btn-primary mt-4 w-full"
+              >
+                Contact on {listingData.sourceLabel} <ArrowUpRight size={14} />
+              </a>
+            )}
             <p className="mt-2 text-center text-[11px] leading-4 text-muted">
               Trufynd never asks for bank details or advance payments.
             </p>
@@ -681,16 +800,18 @@ export function ListingPage() {
 
           <section className="border border-line bg-cream p-4">
             <div className="flex items-center justify-between gap-3">
-              <SourceBadge source={listingData.source} />
-              <a
-                href={sourceUrl || undefined}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-disabled={!sourceUrl}
-                className="text-[11px] font-bold text-forest"
-              >
-                Open source
-              </a>
+              <SourceBadge source={listingData.source} label={isTrufyndAd ? 'Trufynd ad' : undefined} />
+              {!isTrufyndAd && (
+                <a
+                  href={sourceUrl || undefined}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-disabled={!sourceUrl}
+                  className="text-[11px] font-bold text-forest"
+                >
+                  Open source
+                </a>
+              )}
             </div>
             <div className="mt-3 space-y-1.5 text-[11px] font-semibold text-muted">
               <p className="flex justify-between gap-2">
@@ -709,6 +830,16 @@ export function ListingPage() {
           </section>
         </aside>
       </div>
+
+      <ConfirmDialog
+        open={confirmDelete}
+        title="Delete this ad?"
+        description="This permanently removes the ad and its trust score from Trufynd."
+        confirmLabel="Delete ad"
+        busy={busyAction === 'delete'}
+        onCancel={() => setConfirmDelete(false)}
+        onConfirm={deleteAd}
+      />
     </div>
   );
 }
