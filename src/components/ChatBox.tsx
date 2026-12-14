@@ -8,6 +8,7 @@ import { BandBadge } from './BandBadge';
 import { fallbackPhoto } from '../lib/images';
 import { useVoiceInput } from '../lib/voice';
 import { translateToEnglish } from '../lib/translate';
+import { chatIntentReply } from '../lib/chatIntent';
 
 interface Message {
   id: number;
@@ -55,6 +56,18 @@ export function ChatBox() {
     setNextId((id) => id + 1);
     setInput('');
     setSending(true);
+
+    const intentReply = chatIntentReply(original);
+    if (intentReply) {
+      await new Promise((resolve) => window.setTimeout(resolve, 250));
+      setMessages((prev) => [
+        ...prev,
+        { id: nextId + 1, role: 'assistant', text: intentReply },
+      ]);
+      setNextId((id) => id + 2);
+      setSending(false);
+      return;
+    }
 
     let query = original;
     if (sourceLang === 'ur') {

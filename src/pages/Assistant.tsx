@@ -28,6 +28,7 @@ import { useAuth } from '../context/AuthContext';
 import { fallbackPhoto } from '../lib/images';
 import { useVoiceInput } from '../lib/voice';
 import { translateToEnglish } from '../lib/translate';
+import { chatIntentReply } from '../lib/chatIntent';
 
 interface ChatMessage {
   id: number;
@@ -182,6 +183,21 @@ export function AssistantPage() {
     }));
     setDraft('');
     setSending(true);
+
+    const intentReply = chatIntentReply(original);
+    if (intentReply) {
+      await new Promise((resolve) => window.setTimeout(resolve, 250));
+      const assistant: ChatMessage = {
+        id: Date.now() + 1,
+        role: 'assistant',
+        text: intentReply,
+        at: new Date().toISOString(),
+      };
+      updateActive((session) => ({ ...session, updatedAt: assistant.at, messages: [...session.messages, assistant] }));
+      setSending(false);
+      textareaRef.current?.focus();
+      return;
+    }
 
     let query = original;
     if (sourceLang === 'ur') {
