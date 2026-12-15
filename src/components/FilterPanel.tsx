@@ -1,3 +1,7 @@
+/**
+ * FILE: web/src/components/FilterPanel.tsx
+ * WHAT: Explore filters sidebar: purpose, type, city, budget, beds, score range, trust level and source.
+ */
 import { useEffect, useState } from 'react';
 import {
   Building2,

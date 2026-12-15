@@ -1,3 +1,7 @@
+/**
+ * FILE: web/src/components/SaveButton.tsx
+ * WHAT: Bookmark button that saves/removes a listing and starts price alerts.
+ */
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Bookmark, BookmarkCheck, Loader2 } from 'lucide-react';

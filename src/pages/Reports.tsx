@@ -1,3 +1,7 @@
+/**
+ * FILE: web/src/pages/Reports.tsx
+ * WHAT: My reports table showing reason, status and attached private proof counts/names.
+ */
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { ArrowUpRight, Flag } from 'lucide-react';

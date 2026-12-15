@@ -1,3 +1,7 @@
+/**
+ * FILE: web/src/components/CommandPalette.tsx
+ * WHAT: Ctrl/Cmd+K quick navigation and action palette.
+ */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {

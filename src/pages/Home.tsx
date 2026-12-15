@@ -1,3 +1,7 @@
+/**
+ * FILE: web/src/pages/Home.tsx
+ * WHAT: Landing page: hero search, live stats, sources, sample trust pickup cards and explainer sections.
+ */
 import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowRight,

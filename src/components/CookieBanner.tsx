@@ -1,3 +1,7 @@
+/**
+ * FILE: web/src/components/CookieBanner.tsx
+ * WHAT: Cookie consent banner remembered in localStorage.
+ */
 import { useEffect, useState } from 'react';
 import { Cookie, X } from 'lucide-react';
 import { Link } from 'react-router-dom';

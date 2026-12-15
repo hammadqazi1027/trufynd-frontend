@@ -1,3 +1,7 @@
+/**
+ * FILE: web/src/pages/Search.tsx
+ * WHAT: Explore results page: URL-driven filters, sort, grid/map toggle, pagination and active chips.
+ */
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
@@ -50,6 +54,7 @@ export function SearchPage() {
   const [filtersOpen, setFiltersOpen] = useState(false);
   const { toast } = useToast();
 
+  // Build all active filters from the URL so searches/filters are shareable and refresh-safe.
   const filters = useMemo(() => {
     const num = (key: string) => {
       const raw = searchParams.get(key);
@@ -57,7 +62,8 @@ export function SearchPage() {
     };
     return {
       q: searchParams.get('q') || '',
-      purpose: searchParams.get('purpose') || 'for-sale',
+      // When a text query is present, let the backend sentence parser decide rent vs sale.
+      purpose: searchParams.get('purpose') || (searchParams.get('q') ? undefined : 'for-sale'),
       group: searchParams.get('group') || undefined,
       city: searchParams.get('city') || undefined,
       minPrice: num('minPrice'),
@@ -79,6 +85,7 @@ export function SearchPage() {
     api.get<Meta>('/meta').then(setMeta).catch(() => {});
   }, []);
 
+  // Debounced search request whenever the URL filters or query change.
   useEffect(() => {
     const controller = new AbortController();
     setLoading(true);
@@ -101,6 +108,7 @@ export function SearchPage() {
     };
   }, [requestKey, toast]);
 
+  // When the backend sentence parser understands the query, copy those filters into the URL.
   useEffect(() => {
     const parsedFilters = data?.parsed?.filters;
     if (!parsedFilters) return;
@@ -116,6 +124,7 @@ export function SearchPage() {
     set('purpose', parsedFilters.purpose);
     set('group', parsedFilters.group);
     set('city', parsedFilters.city);
+    set('source', parsedFilters.source);
     set('minPrice', parsedFilters.minPrice);
     set('maxPrice', parsedFilters.maxPrice);
     set('beds', parsedFilters.beds);
@@ -130,6 +139,7 @@ export function SearchPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data?.parsed]);
 
+  // Update one or more URL params when the user clicks a filter.
   const update = (patch: Record<string, unknown>) => {
     const next = new URLSearchParams(searchParams);
     Object.entries(patch).forEach(([key, value]) => {
@@ -254,6 +264,12 @@ export function SearchPage() {
             </button>
           </div>
         </div>
+
+        {data?.relaxed && (
+          <div className="mt-4 border-l-2 border-caution bg-caution-soft px-4 py-2.5 text-[11.5px] font-semibold text-caution-deep">
+            No exact match for the full phrase — showing broader results for these filters.
+          </div>
+        )}
 
         {parsed && parsed.chips?.length > 0 && (
           <div className="mt-4 flex flex-wrap items-center gap-2 border-l-2 border-gold bg-mint-soft px-4 py-3">

@@ -1,3 +1,7 @@
+/**
+ * FILE: web/src/components/TrustBar.tsx
+ * WHAT: Compact five-factor trust bar and weakest-factor summary helpers.
+ */
 import type { Factor } from '../lib/types';
 import { cn } from '../lib/format';
 

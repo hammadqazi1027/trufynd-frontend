@@ -1,3 +1,7 @@
+/**
+ * FILE: web/src/pages/AdForm.tsx
+ * WHAT: Post/edit user ad form with categories, location, car/property details and photo uploads.
+ */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import {

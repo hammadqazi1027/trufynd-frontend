@@ -1,3 +1,7 @@
+/**
+ * FILE: web/src/pages/Listing.tsx
+ * WHAT: Listing detail page: gallery, trust report, save/alert/report actions and owner ad controls.
+ */
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {

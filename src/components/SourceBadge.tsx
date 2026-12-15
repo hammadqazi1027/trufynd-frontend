@@ -1,3 +1,7 @@
+/**
+ * FILE: web/src/components/SourceBadge.tsx
+ * WHAT: Marketplace/source badge with logo or colored mark.
+ */
 import { sourceMeta, cn } from '../lib/format';
 
 export function SourceBadge({

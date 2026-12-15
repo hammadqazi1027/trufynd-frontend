@@ -1,3 +1,7 @@
+/**
+ * FILE: web/src/components/AlertButton.tsx
+ * WHAT: Set-alert / alerts-on toggle button used on the listing page.
+ */
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Bell, BellRing, Loader2 } from 'lucide-react';

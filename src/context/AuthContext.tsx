@@ -1,3 +1,7 @@
+/**
+ * FILE: web/src/context/AuthContext.tsx
+ * WHAT: React auth context: current user, login/register/logout and session refresh.
+ */
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import { api, ApiError } from '../lib/api';

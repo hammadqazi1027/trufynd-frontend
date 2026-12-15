@@ -1,3 +1,7 @@
+/**
+ * FILE: web/src/lib/api.ts
+ * WHAT: Fetch wrapper for /api with JSON error handling, queryString and file upload helpers.
+ */
 const ORIGIN = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '');
 const BASE = `${ORIGIN}/api`;
 

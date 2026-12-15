@@ -1,3 +1,7 @@
+/**
+ * FILE: web/src/pages/Welcome.tsx
+ * WHAT: Post-registration onboarding preferences page.
+ */
 import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowRight, Check, MapPin, Sparkles, Wallet } from 'lucide-react';

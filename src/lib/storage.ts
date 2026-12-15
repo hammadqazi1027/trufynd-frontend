@@ -1,4 +1,8 @@
 /**
+ * FILE: web/src/lib/storage.ts
+ * WHAT: Safe localStorage get/set/remove wrappers that never throw.
+ */
+/**
  * localStorage can throw (quota, private mode, blocked storage). Every read and
  * write in the app goes through these helpers so a bad write never bubbles into
  * React and takes a page down.

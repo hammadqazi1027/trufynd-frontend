@@ -1,3 +1,7 @@
+/**
+ * FILE: web/src/components/Logo.tsx
+ * WHAT: Trufynd brand logo link.
+ */
 import { Link } from 'react-router-dom';
 import { cn } from '../lib/format';
 

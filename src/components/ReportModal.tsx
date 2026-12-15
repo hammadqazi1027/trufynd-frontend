@@ -1,3 +1,7 @@
+/**
+ * FILE: web/src/components/ReportModal.tsx
+ * WHAT: Report-listing dialog with reason, comment and private proof file uploads.
+ */
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useLocation, useNavigate } from 'react-router-dom';

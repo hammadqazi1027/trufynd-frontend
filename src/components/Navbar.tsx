@@ -1,3 +1,7 @@
+/**
+ * FILE: web/src/components/Navbar.tsx
+ * WHAT: Top navigation, account dropdown, unread alert badge and mobile menu.
+ */
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {

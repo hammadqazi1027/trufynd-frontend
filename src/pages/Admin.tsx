@@ -1,3 +1,7 @@
+/**
+ * FILE: web/src/pages/Admin.tsx
+ * WHAT: Admin review panel: token gate, CNIC image review/approve/reject and buyer report proofs.
+ */
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {

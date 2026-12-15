@@ -1,3 +1,7 @@
+/**
+ * FILE: web/src/components/ScoreRing.tsx
+ * WHAT: Animated circular trust score indicator.
+ */
 import { useEffect, useState } from 'react';
 import type { Band } from '../lib/types';
 import { bandMeta, cn } from '../lib/format';

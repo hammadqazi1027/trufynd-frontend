@@ -1,3 +1,7 @@
+/**
+ * FILE: web/src/components/FloatingContact.tsx
+ * WHAT: Floating contact/email button shown on public pages.
+ */
 import { Mail } from 'lucide-react';
 
 export function FloatingContact() {

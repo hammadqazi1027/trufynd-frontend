@@ -1,3 +1,7 @@
+/**
+ * FILE: web/src/components/FactorRow.tsx
+ * WHAT: Detailed trust report row: reason, score bar, stat chips, evidence and flagged phrases.
+ */
 import { Banknote, Camera, Flag, MessageSquareText, ShieldCheck, UserRoundCheck } from 'lucide-react';
 import type { Factor } from '../lib/types';
 import { BAND_META, cn, formatPKR } from '../lib/format';

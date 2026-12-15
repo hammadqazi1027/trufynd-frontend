@@ -1,3 +1,7 @@
+/**
+ * FILE: web/src/pages/NotFound.tsx
+ * WHAT: 404 not-found page.
+ */
 import { Link } from 'react-router-dom';
 import { ArrowLeft, Compass } from 'lucide-react';
 

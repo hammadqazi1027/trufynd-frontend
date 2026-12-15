@@ -1,3 +1,7 @@
+/**
+ * FILE: web/src/pages/TrustGuide.tsx
+ * WHAT: “How trust works” explanation page for the five checks and score bands.
+ */
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,

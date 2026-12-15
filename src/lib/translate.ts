@@ -1,3 +1,7 @@
+/**
+ * FILE: web/src/lib/translate.ts
+ * WHAT: Urdu-to-English translation via MyMemory API with local dictionary fallback.
+ */
 const MYMEMORY_ENDPOINT = 'https://api.mymemory.translated.net/get';
 
 /**

@@ -1,4 +1,8 @@
 /**
+ * FILE: web/src/lib/url.ts
+ * WHAT: Safe URL helpers for external links, listing images, marketplace links and next paths.
+ */
+/**
  * URL helpers. Values rendered from API data must pass through these before
  * they reach an href/src, so a compromised or scraped listing cannot inject a
  * `javascript:` URL or point users at an unexpected origin.

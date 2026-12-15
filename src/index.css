@@ -1,3 +1,7 @@
+/*
+ * FILE: web/src/index.css
+ * WHAT: Tailwind directives, design tokens, global typography/layout helpers and Leaflet styles.
+ */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;

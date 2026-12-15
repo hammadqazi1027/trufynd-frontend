@@ -1,3 +1,7 @@
+/**
+ * FILE: web/src/components/SearchBar.tsx
+ * WHAT: Hero/compact search bar with city, type, budget, voice input and parsed-filter suggestions.
+ */
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { MapPin, Mic, Search, X } from 'lucide-react';

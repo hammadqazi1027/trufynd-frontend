@@ -1,3 +1,7 @@
+/**
+ * FILE: web/src/lib/types.ts
+ * WHAT: TypeScript interfaces for API listings, users, verification, reports and filters.
+ */
 export type Band = 'safe' | 'caution' | 'high';
 
 export type Group = 'houses' | 'flats' | 'plots' | 'commercial' | 'cars' | 'property';
@@ -166,6 +170,7 @@ export interface SearchResponse {
   pageCount: number;
   filters: SearchFilters;
   parsed?: ParsedQuery | null;
+  relaxed?: boolean;
 }
 
 export interface HomeData {

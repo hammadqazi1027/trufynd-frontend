@@ -1,3 +1,7 @@
+/**
+ * FILE: web/src/pages/Watchlist.tsx
+ * WHAT: Saved listings page with price-change banners and bulk removal.
+ */
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { ArrowRight, Bell, Check, Flag, Trash2, TrendingDown, TrendingUp } from 'lucide-react';

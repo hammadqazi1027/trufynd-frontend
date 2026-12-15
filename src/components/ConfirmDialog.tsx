@@ -1,3 +1,7 @@
+/**
+ * FILE: web/src/components/ConfirmDialog.tsx
+ * WHAT: Reusable confirmation modal for destructive actions.
+ */
 import { useEffect } from 'react';
 import { AlertTriangle, X } from 'lucide-react';
 import { cn } from '../lib/format';

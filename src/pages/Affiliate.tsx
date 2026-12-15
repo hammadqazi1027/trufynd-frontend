@@ -1,3 +1,7 @@
+/**
+ * FILE: web/src/pages/Affiliate.tsx
+ * WHAT: Affiliate program information page.
+ */
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, BadgeCheck, CheckCircle2, Handshake, Loader2, Mail, Sparkles } from 'lucide-react';

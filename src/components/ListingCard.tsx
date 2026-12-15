@@ -1,3 +1,7 @@
+/**
+ * FILE: web/src/components/ListingCard.tsx
+ * WHAT: Grid card and horizontal row card for a listing, with save/report/trust report links.
+ */
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { BedDouble, Bath, CameraOff, CarFront, MapPin, Maximize, Zap } from 'lucide-react';

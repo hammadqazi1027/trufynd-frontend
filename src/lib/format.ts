@@ -1,3 +1,7 @@
+/**
+ * FILE: web/src/lib/format.ts
+ * WHAT: Formatting helpers: PKR prices, dates, numbers, trust bands and source metadata.
+ */
 import type { Band } from './types';
 
 export function cn(...parts: Array<string | false | null | undefined>): string {

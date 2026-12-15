@@ -1,3 +1,7 @@
+/**
+ * FILE: web/src/components/Layout.tsx
+ * WHAT: Shared page shell with navbar/footer/chat/cookie banner; hides extras on auth pages.
+ */
 import { Outlet, useLocation } from 'react-router-dom';
 import { Navbar } from './Navbar';
 import { Footer } from './Footer';

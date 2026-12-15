@@ -1,3 +1,7 @@
+/**
+ * FILE: web/src/lib/chatIntent.ts
+ * WHAT: Detects greetings/thanks/help messages so they do not run a listing search.
+ */
 const SALAM = /^(assalam|assalamualaikum|assalam o alaikum|assalamu alaikum|assalam aleikum|salam|salaam|سلام|السلام علیکم)( there| bhai| ji| everyone| trufynd| agent)*$/;
 const GREETING = /^(hi+|hello+|hey+|hola|good (morning|afternoon|evening|night)|kya haal hai|kaise ho|kaisi ho|ہیلو|سلام)( there| everyone| trufynd| agent| bhai| ji)*$/;
 const THANKS = /^(thanks|thank you|thank u|thx|ty|shukriya|shukria|jazakallah|جزاک اللہ|شکریہ)( so much| a lot| bhai| ji)*$/;

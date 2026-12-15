@@ -1,3 +1,7 @@
+/**
+ * FILE: web/src/components/Recaptcha.tsx
+ * WHAT: Google reCAPTCHA widget with a local demo checkbox fallback.
+ */
 import { useEffect, useRef, useState } from 'react';
 import { ShieldCheck } from 'lucide-react';
 import { cn } from '../lib/format';

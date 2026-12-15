@@ -1,3 +1,7 @@
+/**
+ * FILE: web/src/pages/Auth.tsx
+ * WHAT: Login and registration page including demo login and human verification.
+ */
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowRight, Check, Eye, EyeOff, Loader2, Lock, Mail, ShieldCheck, Sparkles, Star, UserRound } from 'lucide-react';

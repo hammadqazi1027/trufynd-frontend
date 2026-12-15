@@ -1,3 +1,7 @@
+/**
+ * FILE: web/tailwind.config.js
+ * WHAT: Tailwind theme tokens: colors, fonts, shadows, radii and animations.
+ */
 /** @type {import('tailwindcss').Config} */
 export default {
   content: ['./index.html', './src/**/*.{ts,tsx}'],

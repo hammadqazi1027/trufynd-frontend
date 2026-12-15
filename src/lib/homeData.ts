@@ -1,3 +1,7 @@
+/**
+ * FILE: web/src/lib/homeData.ts
+ * WHAT: Fallback home page data, quick searches, trust check copy and source copy.
+ */
 import { useEffect, useState } from 'react';
 import type { Factor, HomeData } from './types';
 import { api } from './api';

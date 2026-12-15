@@ -1,3 +1,7 @@
+/**
+ * FILE: web/src/components/MapView.tsx
+ * WHAT: Leaflet map showing listings as price pins with popup previews.
+ */
 import { useEffect } from 'react';
 import { MapContainer, Marker, Popup, TileLayer, useMap } from 'react-leaflet';
 import L from 'leaflet';

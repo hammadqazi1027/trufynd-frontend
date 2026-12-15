@@ -1,3 +1,7 @@
+/**
+ * FILE: web/src/components/Footer.tsx
+ * WHAT: Site footer with product, seller and safety links.
+ */
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, Mail, ShieldCheck } from 'lucide-react';
 import { Logo } from './Logo';

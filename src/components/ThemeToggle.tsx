@@ -1,3 +1,7 @@
+/**
+ * FILE: web/src/components/ThemeToggle.tsx
+ * WHAT: Light/dark theme switch persisted in localStorage.
+ */
 import { useEffect, useState } from 'react';
 import { Moon, Sun } from 'lucide-react';
 import { cn } from '../lib/format';

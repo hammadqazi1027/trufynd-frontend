@@ -1,3 +1,7 @@
+/**
+ * FILE: web/src/components/ChatBox.tsx
+ * WHAT: Floating Trufynd assistant chat box with voice, Urdu translation and quick replies.
+ */
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowRight, Bot, MessageCircle, Mic, Send, X } from 'lucide-react';

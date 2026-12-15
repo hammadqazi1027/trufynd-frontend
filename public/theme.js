@@ -1,3 +1,7 @@
+/**
+ * FILE: web/public/theme.js
+ * WHAT: Tiny pre-render script that applies the saved dark/light theme before React loads.
+ */
 (function () {
   try {
     var saved = localStorage.getItem('tf_theme');

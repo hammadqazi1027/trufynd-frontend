@@ -1,3 +1,7 @@
+/**
+ * FILE: web/src/pages/Alerts.tsx
+ * WHAT: Notifications page listing alerts with read states.
+ */
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {

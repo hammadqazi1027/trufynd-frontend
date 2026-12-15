@@ -1,3 +1,7 @@
+/**
+ * FILE: web/src/context/ToastContext.tsx
+ * WHAT: Toast notification provider and hook.
+ */
 import { createContext, useCallback, useContext, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { CheckCircle2, Info, TriangleAlert, X } from 'lucide-react';

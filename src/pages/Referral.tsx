@@ -1,3 +1,7 @@
+/**
+ * FILE: web/src/pages/Referral.tsx
+ * WHAT: Referral program page.
+ */
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Check, Copy, Gift, Share2, Sparkles, Users } from 'lucide-react';

@@ -1,3 +1,7 @@
+/**
+ * FILE: web/src/pages/MyAds.tsx
+ * WHAT: Seller dashboard listing the user’s own ads with status and activate/pause/sold/delete actions.
+ */
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {

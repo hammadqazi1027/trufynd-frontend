@@ -1,3 +1,7 @@
+/**
+ * FILE: web/src/components/BandBadge.tsx
+ * WHAT: Colored trust band + score pill (Safe / Caution / High risk).
+ */
 import { ShieldAlert, ShieldCheck, TriangleAlert } from 'lucide-react';
 import type { Band } from '../lib/types';
 import { bandMeta, cn } from '../lib/format';

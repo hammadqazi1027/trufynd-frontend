@@ -1,3 +1,7 @@
+/**
+ * FILE: web/src/components/ScrollProgress.tsx
+ * WHAT: Top scroll progress bar and back-to-top button.
+ */
 import { useEffect, useState } from 'react';
 import { ArrowUp } from 'lucide-react';
 

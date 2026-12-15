@@ -1,3 +1,7 @@
+/**
+ * FILE: web/src/lib/voice.ts
+ * WHAT: Browser Web Speech API hook for English/Urdu voice input.
+ */
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 type SpeechResult = {

@@ -1,3 +1,7 @@
+/**
+ * FILE: web/src/components/UtmTracker.tsx
+ * WHAT: Stores UTM/referral query parameters for attribution.
+ */
 import { useEffect } from 'react';
 import { readString, writeString } from '../lib/storage';
 

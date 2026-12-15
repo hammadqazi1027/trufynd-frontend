@@ -1,3 +1,7 @@
+/**
+ * FILE: web/src/components/Skeletons.tsx
+ * WHAT: Loading skeleton components for cards, details and pages.
+ */
 export function ListingCardSkeleton() {
   return (
     <div className="card overflow-hidden">

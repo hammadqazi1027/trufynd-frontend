@@ -1,3 +1,7 @@
+/**
+ * FILE: web/src/components/DataTable.tsx
+ * WHAT: Generic data table used by the My reports page.
+ */
 import type { ReactNode } from 'react';
 import { cn } from '../lib/format';
 

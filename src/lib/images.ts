@@ -1,3 +1,7 @@
+/**
+ * FILE: web/src/lib/images.ts
+ * WHAT: Fallback/representative image helpers for missing listing photos.
+ */
 export function fallbackPhoto(group?: string): string {
   switch (group) {
     case 'houses':

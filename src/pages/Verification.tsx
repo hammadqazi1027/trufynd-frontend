@@ -1,3 +1,7 @@
+/**
+ * FILE: web/src/pages/Verification.tsx
+ * WHAT: Advertiser verification page: mobile OTP via SendPK and CNIC front/back upload with status.
+ */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {

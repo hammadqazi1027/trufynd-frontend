@@ -1,3 +1,7 @@
+/**
+ * FILE: web/src/components/EmptyState.tsx
+ * WHAT: Reusable empty / error / sign-in required panel.
+ */
 import type { ReactNode } from 'react';
 import { SearchX, BookmarkX, BellOff, ShieldQuestion } from 'lucide-react';
 import { cn } from '../lib/format';

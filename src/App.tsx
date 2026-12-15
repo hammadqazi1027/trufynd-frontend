@@ -1,3 +1,7 @@
+/**
+ * FILE: web/src/App.tsx
+ * WHAT: Root React app: sets up router, auth/toast providers and all page routes.
+ */
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { ToastProvider } from './context/ToastContext';

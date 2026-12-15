@@ -1,3 +1,7 @@
+/**
+ * FILE: web/src/components/SelectMenu.tsx
+ * WHAT: Accessible custom select dropdown rendered through a portal.
+ */
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { createPortal } from 'react-dom';

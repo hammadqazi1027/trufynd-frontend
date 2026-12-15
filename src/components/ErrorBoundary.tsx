@@ -1,3 +1,7 @@
+/**
+ * FILE: web/src/components/ErrorBoundary.tsx
+ * WHAT: Catches React rendering errors per page and shows a recovery card.
+ */
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { RefreshCw, ShieldAlert } from 'lucide-react';
 

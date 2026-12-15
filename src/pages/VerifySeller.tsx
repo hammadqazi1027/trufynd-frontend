@@ -1,3 +1,7 @@
+/**
+ * FILE: web/src/pages/VerifySeller.tsx
+ * WHAT: Account email (Gmail) OTP verification page.
+ */
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {

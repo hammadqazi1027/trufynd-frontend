@@ -1,3 +1,7 @@
+/**
+ * FILE: web/src/pages/Assistant.tsx
+ * WHAT: Full-page Agent Trufynd chat UI with saved chats, voice input and Urdu translation.
+ */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
